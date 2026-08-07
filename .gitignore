@@ -11,3 +11,4 @@ __pycache__/
 # 캐시류 (코드 착수 대비 선반영)
 .pytest_cache/
 .ruff_cache/
+data/raw/prices_*.parquet

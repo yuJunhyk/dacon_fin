@@ -1,0 +1,75 @@
+{
+  "version": "2026-08-08",
+  "description": "시장경보 단계별 거래 제약. F4 행동 가이드의 유일한 사실 원천. LLM은 이 JSON에 없는 수치를 답하지 않는다.",
+  "sources": {
+    "warning": "https://moc.krx.co.kr/contents/SVL/M/03020100/MOC03020100.jsp",
+    "risk": "https://moc.krx.co.kr/contents/SVL/M/03030100/MOC03030100.jsp",
+    "easylaw": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1701&ccfNo=3&cciNo=1&cnpClsNo=1"
+  },
+  "stages": {
+    "caution": {
+      "name_ko": "투자주의종목",
+      "restrictions": [],
+      "note_ko": "거래 제약 없음. 1일 단위 지정(익일 자동 해제)으로 투자자 주의 환기 목적의 공표만 이루어진다."
+    },
+    "warning_alert": {
+      "name_ko": "투자경고 지정예고",
+      "restrictions": [],
+      "note_ko": "제약은 아직 없으나, 예고일부터 10일 이내 요건 재충족 시 투자경고로 지정될 수 있는 상태다."
+    },
+    "warning": {
+      "name_ko": "투자경고종목",
+      "restrictions": [
+        {
+          "id": "margin_100",
+          "name_ko": "위탁증거금 100% 납부",
+          "description_ko": "해당 종목을 매수할 경우 위탁증거금을 100% 납부해야 한다 (미수 거래 불가)."
+        },
+        {
+          "id": "no_credit_purchase",
+          "name_ko": "신용융자 매수 금지",
+          "description_ko": "신용융자로 해당 종목을 매수할 수 없다."
+        },
+        {
+          "id": "no_collateral",
+          "name_ko": "대용증권 불인정",
+          "description_ko": "해당 종목은 대용증권으로 인정되지 않는다 (담보 가치 상실)."
+        }
+      ],
+      "halt_trigger": {
+        "name_ko": "매매거래정지 (조건부)",
+        "description_ko": "지정 중 특정일 주가가 지정일 전일·직전거래일보다 높고 2일간 주가상승률이 40% 이상(코넥스 20%)이면 다음 거래일 1일간 매매거래가 정지될 수 있다.",
+        "cumulative_days": 2,
+        "return_threshold_pct": 40,
+        "return_threshold_pct_konex": 20,
+        "halt_duration_days": 1
+      }
+    },
+    "risk": {
+      "name_ko": "투자위험종목",
+      "restrictions": [
+        {
+          "id": "margin_100",
+          "name_ko": "위탁증거금 100% 납부",
+          "description_ko": "해당 종목을 매수할 경우 위탁증거금을 100% 납부해야 한다 (미수 거래 불가)."
+        },
+        {
+          "id": "no_credit_purchase",
+          "name_ko": "신용융자 매수 금지",
+          "description_ko": "신용융자로 해당 종목을 매수할 수 없다."
+        },
+        {
+          "id": "no_collateral",
+          "name_ko": "대용증권 불인정",
+          "description_ko": "해당 종목은 대용증권으로 인정되지 않는다 (담보 가치 상실)."
+        },
+        {
+          "id": "immediate_halt",
+          "name_ko": "지정과 동시 매매거래정지 1일",
+          "description_ko": "투자위험종목 지정과 동시에 매매거래가 1일간 정지된다. 지정 중 추가 급등 시 재차 1일 정지될 수 있다."
+        }
+      ]
+    }
+  },
+  "disclaimer_ko": "본 서비스는 주가 하락을 예측하지 않습니다. 한국거래소 시장경보 제도상 지정 가능성과 그에 따른 거래 제약을 안내합니다. 투자 권유가 아닙니다."
+}

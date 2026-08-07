@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+
+# Claude Code 로컬 설정 (개인 권한 설정 — 공유 불필요)
+.claude/settings.local.json
+
+# 캐시류 (코드 착수 대비 선반영)
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,100 @@
+{
+  "version": "2026-08-08",
+  "description": "KRX 시장경보 지정 요건 구조화. 트랙 A 규칙 엔진의 유일한 사실 원천. 수치 변경 시 이 파일만 수정한다.",
+  "sources": {
+    "caution": "https://moc.krx.co.kr/contents/SVL/M/03010100/MOC03010100.jsp",
+    "warning": "https://moc.krx.co.kr/contents/SVL/M/03020100/MOC03020100.jsp",
+    "risk": "https://moc.krx.co.kr/contents/SVL/M/03030100/MOC03030100.jsp"
+  },
+  "note": "모든 상승률 요건은 종가 기준. MVP는 가격 기반 요건만 판정한다(계좌분석 기반 불건전요건은 비공개 데이터로 판정 불가 — UI에 명시).",
+  "stages": ["normal", "caution", "warning_alert", "warning", "risk"],
+  "warning_alert_rules": [
+    {
+      "id": "ultra_short_surge",
+      "name_ko": "초단기급등",
+      "window_days": 3,
+      "close_return_threshold_pct": 100,
+      "description_ko": "당일 종가가 3일 전날 종가 대비 100% 이상 상승"
+    },
+    {
+      "id": "short_surge",
+      "name_ko": "단기급등",
+      "window_days": 5,
+      "close_return_threshold_pct": 60,
+      "description_ko": "당일 종가가 5일 전날 종가 대비 60% 이상 상승"
+    },
+    {
+      "id": "mid_long_surge",
+      "name_ko": "중장기급등",
+      "window_days": 15,
+      "close_return_threshold_pct": 100,
+      "description_ko": "당일 종가가 15일 전날 종가 대비 100% 이상 상승"
+    },
+    {
+      "id": "repeated_caution",
+      "name_ko": "투자주의 반복지정",
+      "window_days": 15,
+      "caution_designations_min": 5,
+      "close_return_threshold_pct": 75,
+      "description_ko": "최근 15일 중 5일 이상 투자주의 지정 + 15일 전날 종가 대비 75% 이상 상승"
+    }
+  ],
+  "warning_designation": {
+    "within_days_after_alert": 10,
+    "requirements_ko": [
+      "지정예고 유형의 상승률 요건 재충족",
+      "당일 종가가 최근 15일 종가 중 최고가",
+      "주가상승률이 같은 기간 지수 상승률의 5배 이상 (중장기급등 유형은 3배)"
+    ],
+    "index_multiple_default": 5,
+    "index_multiple_mid_long": 3,
+    "release_ko": "지정 10일 후부터 상승률·신고가 요건에 모두 해당하지 않는 날에 자동 해제"
+  },
+  "risk_designation_rules": [
+    {
+      "id": "risk_ultra_short",
+      "name_ko": "초단기급등",
+      "window_days": 3,
+      "close_return_threshold_pct": 45,
+      "precondition": "warning",
+      "description_ko": "투자경고 상태에서 3일 전 대비 45% 이상 상승 + 15일 최고가 + 지수 대비 배수"
+    },
+    {
+      "id": "risk_short",
+      "name_ko": "단기급등",
+      "window_days": 5,
+      "close_return_threshold_pct": 60,
+      "precondition": "warning",
+      "description_ko": "투자경고 상태에서 5일 전 대비 60% 이상 상승 + 15일 최고가 + 지수 대비 배수"
+    },
+    {
+      "id": "risk_mid_long",
+      "name_ko": "중장기급등",
+      "window_days": 15,
+      "close_return_threshold_pct": 100,
+      "precondition": "warning",
+      "description_ko": "투자경고 상태에서 15일 전 대비 100% 이상 상승 + 15일 최고가 + 지수 대비 배수"
+    }
+  ],
+  "amendments": [
+    {
+      "effective_date": "2025-12-29",
+      "changes_ko": [
+        "초장기상승&불건전 유형: 절대 상승률 200% → 지수 대비 상대 초과상승률 200%로 변경",
+        "시가총액 상위 100위(양시장 합산) 종목은 초장기 유형 지정 제외",
+        "재지정 제한 기간 30영업일 → 60영업일"
+      ],
+      "source": "https://www.g-enews.com/article/Securities/2025/12/202512271345387529df2f5bc1bc_1"
+    }
+  ],
+  "redesignation_limit_business_days": 60,
+  "out_of_scope_mvp": [
+    "계좌분석 기반 불건전요건 계열 (소수계좌 거래집중, 매수관여 과다 등 — 비공개 데이터)",
+    "초장기상승 유형 (2025-12 개정으로 분포 변화, 지수 상대화 요건)",
+    "ELW·ETF·코넥스·디지털증권"
+  ],
+  "pending_verification": [
+    "시장감시규정 시행세칙 조문 원문 대조 (rule.krx.co.kr)",
+    "2026-05 대형주 예외 확대 개정의 시행 여부"
+  ]
+}

@@ -38,7 +38,7 @@ def sigmoid(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-x))
 
 
-def pick_presets(cal: np.ndarray, di_map: dict) -> list[dict]:
+def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
     """2026년 실사례에서 프리셋 3종을 선정한다."""
     caution = pd.read_csv(RAW_DIR / "alerts_caution.csv", dtype={"issue_code": str})
     warning = pd.read_csv(RAW_DIR / "alerts_warning.csv", dtype={"issue_code": str})
@@ -51,6 +51,8 @@ def pick_presets(cal: np.ndarray, di_map: dict) -> list[dict]:
     warn26 = warning[warning["designated_date"] >= "2026-01-01"]
 
     # ① 지정예고 → 며칠 뒤 실제 지정된 사례 (예고 상태 시점을 as_of로)
+    #    가격 급등형 예고(근접도 높음)를 우선한다 — 불건전요건 유형은 게이지가 낮아 데모 부적합
+    prox_lookup = df.set_index(["issue_code", "di"])["prox_max"]
     best_alert = None
     for _, a in alerts.iterrows():
         a_di = di_map.get(to_ymd(a["designated_date"]))
@@ -65,13 +67,19 @@ def pick_presets(cal: np.ndarray, di_map: dict) -> list[dict]:
         w_di = di_map.get(to_ymd(w.iloc[0]["designated_date"]))
         if w_di is None or not (3 <= w_di - a_di <= 10):
             continue
-        if best_alert is None or a_di > best_alert["a_di"]:
-            best_alert = {
-                "code": a["issue_code"],
-                "a_di": a_di,
-                "gap": w_di - a_di,
-                "warn_date": w.iloc[0]["designated_date"],
-            }
+        prox = float(prox_lookup.get((a["issue_code"], a_di), 0.0) or 0.0)
+        cand = {
+            "code": a["issue_code"],
+            "a_di": a_di,
+            "gap": w_di - a_di,
+            "warn_date": w.iloc[0]["designated_date"],
+            "prox": prox,
+        }
+        if best_alert is None or (prox, a_di) > (
+            best_alert["prox"],
+            best_alert["a_di"],
+        ):
+            best_alert = cand
 
     # ② 투자경고 지정 중 사례 (지정 2영업일 뒤를 as_of로, 해제 전이어야 함)
     best_warn = None
@@ -145,7 +153,7 @@ def main() -> int:
         if s is not None:
             risk_eps.append((r["issue_code"], s, e if e is not None else len(cal) - 1))
 
-    presets = pick_presets(cal, di_map)
+    presets = pick_presets(cal, di_map, df)
     as_of_dis = sorted({len(cal) - 1} | {di_map[p["as_of"]] for p in presets})
     print(f"스냅샷 시점: {[str(cal[i]) for i in as_of_dis]}")
 

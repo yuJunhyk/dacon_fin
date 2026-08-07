@@ -33,7 +33,8 @@ def main() -> int:
     prices = pd.concat(
         [
             pd.read_parquet(
-                RAW_DIR / f"prices_{y}.parquet", columns=["issue_code", "date", "close"]
+                RAW_DIR / f"prices_{y}.parquet",
+                columns=["issue_code", "date", "close", "change_pct"],
             )
             for y in (2024, 2025, 2026)
         ],
@@ -43,15 +44,24 @@ def main() -> int:
     di_map = {d: i for i, d in enumerate(cal)}
     prices = prices[prices["issue_code"].isin(set(events["issue_code"]))]
 
-    # 종목별 캘린더 정렬 종가 배열 (거래 없는 날 ffill)
+    # 종목별 캘린더 정렬 수정주가 배열 — 권리락(무상증자·액면분할)은
+    # 등락률 대비 괴리로 감지해 과거 종가를 소급 조정한다 (build_features와 동일 로직)
     series: dict[str, tuple[int, np.ndarray]] = {}
     for code, part in prices.groupby("issue_code"):
         di = part["date"].map(di_map).to_numpy()
         order = np.argsort(di)
-        di, close = di[order], part["close"].to_numpy()[order]
+        di = di[order]
         full = np.full(di[-1] - di[0] + 1, np.nan)
-        full[di - di[0]] = close
-        series[code] = (int(di[0]), pd.Series(full).ffill().to_numpy())
+        full[di - di[0]] = part["close"].to_numpy()[order]
+        close = pd.Series(full).ffill()
+        cp = np.zeros(len(full))
+        cp[di - di[0]] = part["change_pct"].fillna(0).to_numpy()[order]
+        expected = close.shift(1) * (1 + cp / 100)
+        factor = (close / expected).replace([np.inf, -np.inf], np.nan).fillna(1.0)
+        factor = factor.where((factor - 1).abs() > 0.05, 1.0)
+        cum = factor.cumprod()
+        adj = (close * cum.iloc[-1] / cum).to_numpy()
+        series[code] = (int(di[0]), adj)
 
     # 종목·캘린더일 기준 주의 지정 이력 (반복지정 유형 판정용)
     caution_days = caution.assign(

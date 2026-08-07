@@ -13,3 +13,4 @@ __pycache__/
 .ruff_cache/
 data/raw/prices_*.parquet
 data/features/
+data/cache/

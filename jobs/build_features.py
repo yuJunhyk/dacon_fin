@@ -94,13 +94,38 @@ def build_grid(prices: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]:
     df["volume"] = df["volume"].fillna(0)
     df["trading_value"] = df["trading_value"].fillna(0)
     df["date"] = pd.Series(cal[df["di"].to_numpy()], index=df.index)
+    df = add_adjusted_close(df)
     return df, cal
+
+
+ADJUSTMENT_DETECT_THRESHOLD = (
+    0.05  # 전일종가×(1+등락률) 대비 5% 이상 괴리 = 기준가 조정 이벤트
+)
+
+
+def add_adjusted_close(df: pd.DataFrame) -> pd.DataFrame:
+    """수정주가 재구성 — 무상증자·액면분할 등 권리락을 수익률 계산에서 제거.
+
+    API 등락률(change_pct)은 조정 기준가 대비 값이므로, 실제 종가가
+    전일종가×(1+등락률)과 크게 어긋나는 날을 조정 이벤트로 감지하고
+    그 비율만큼 과거 종가를 축소해 연속적인 조정 종가를 만든다.
+    KRX 지정 요건 판정 자체가 조정 기준가 기반이므로 규칙 재현에도 이 값이 맞다.
+    """
+    g = df.groupby("issue_code", sort=False)
+    prev = g["close"].shift(1)
+    expected = prev * (1 + df["change_pct"].fillna(0) / 100)
+    factor = (df["close"] / expected).replace([np.inf, -np.inf], np.nan).fillna(1.0)
+    factor = factor.where((factor - 1).abs() > ADJUSTMENT_DETECT_THRESHOLD, 1.0)
+    cum = factor.groupby(df["issue_code"], sort=False).cumprod()
+    total = cum.groupby(df["issue_code"], sort=False).transform("last")
+    df["adj_close"] = df["close"] * total / cum  # 마지막 종가에 정박, 과거만 소급 조정
+    return df
 
 
 def add_price_features(df: pd.DataFrame) -> pd.DataFrame:
     g = df.groupby("issue_code", sort=False)
     for n in [1, 3, 5, 15, 60]:
-        df[f"ret_{n}d"] = (df["close"] / g["close"].shift(n) - 1) * 100
+        df[f"ret_{n}d"] = (df["adj_close"] / g["adj_close"].shift(n) - 1) * 100
 
     # 규칙 근접도 = 현재 수익률 / 요건 임계값 (rules_krx.json 기준)
     thr = {
@@ -131,7 +156,7 @@ def add_price_features(df: pd.DataFrame) -> pd.DataFrame:
     ].transform(lambda s: s.rolling(15, min_periods=1).sum())
     df = df.drop(columns=["is_limit_up"])
     df["is_15d_high"] = (
-        df["close"] >= g["close"].transform(lambda s: s.rolling(15).max())
+        df["adj_close"] >= g["adj_close"].transform(lambda s: s.rolling(15).max())
     ).astype(int)
 
     df["mcap_pctile"] = df.groupby("date")["market_cap"].rank(pct=True)

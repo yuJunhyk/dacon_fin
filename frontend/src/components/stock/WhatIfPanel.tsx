@@ -18,6 +18,7 @@ import {
   fmtPct,
   fmtProb,
   fmtProbDelta,
+  ruleLabel,
   SIGNAL_LABELS,
   STAGE_LABELS,
 } from "@/lib/labels";
@@ -74,10 +75,10 @@ function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
           {day.hits.map((rule) => (
             <span
               key={rule}
-              className="rounded border border-line px-1.5 py-px font-mono text-[10px] text-ink-2"
+              className="rounded border border-line px-1.5 py-px text-[10px] text-ink-2"
               title="이날 새로 충족된 지정예고 요건"
             >
-              {rule}
+              {ruleLabel(rule)} 요건 충족
             </span>
           ))}
         </div>

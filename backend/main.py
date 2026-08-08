@@ -54,7 +54,11 @@ ISO = joblib.load(MODEL_DIR / "isotonic.pkl")
 
 SNAP_IDX = SNAPSHOTS.set_index(["as_of", "issue_code"])
 HIGH_PRECISION = METRICS["grades_test"]["high"]["precision"]
-GRADE_MEANING = f"테스트 기간(2025 하반기) '높음' 등급 정밀도 {HIGH_PRECISION:.1%} — 높음이 뜬 종목 3개 중 2개꼴로 10영업일 내 실제 지정"
+GRADE_MEANING = (
+    f"테스트 기간(2025년 하반기, 학습에 쓰지 않은 구간) '높음' 등급의 정밀도는 {HIGH_PRECISION:.0%}입니다 — "
+    f"높음이 뜬 종목 100개 중 약 {HIGH_PRECISION * 100:.0f}개가 10영업일 내 실제로 투자경고에 지정됐습니다. "
+    f"같은 기간 전체 관심권 종목의 지정 비율은 {METRICS['model']['test']['base_rate']:.1%}입니다."
+)
 
 app = FastAPI(title="테마주 과열 신호등 API")
 app.add_middleware(

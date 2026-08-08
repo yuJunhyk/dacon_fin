@@ -73,3 +73,18 @@ export function changeColorClass(pct: number): string {
   if (pct < 0) return "text-down";
   return "text-ink-2";
 }
+
+/** 지정 요건 rule_id → 한글 유형명 (백엔드 rules_krx.json의 name_ko와 동일) */
+export const RULE_LABELS: Record<string, string> = {
+  ultra_short_surge: "초단기급등",
+  short_surge: "단기급등",
+  mid_long_surge: "중장기급등",
+  repeated_caution: "투자주의 반복지정",
+  risk_ultra_short: "초단기급등(위험)",
+  risk_short: "단기급등(위험)",
+  risk_mid_long: "중장기급등(위험)",
+};
+
+export function ruleLabel(id: string): string {
+  return RULE_LABELS[id] ?? id;
+}

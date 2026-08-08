@@ -178,6 +178,40 @@ def main() -> int:
     as_of_dis = sorted({len(cal) - 1} | {di_map[p["as_of"]] for p in presets})
     print(f"스냅샷 시점: {[str(cal[i]) for i in as_of_dis]}")
 
+    # 과거 투자경고 지정 후 경로 통계 — "얼마나 위험한 상태인가"를 사실(과거 통계)로 보여주는 근거
+    adj_lookup = df.set_index(["issue_code", "di"])["adj_close"]
+    warning_csv_all = pd.read_csv(
+        RAW_DIR / "alerts_warning.csv", dtype={"issue_code": str}
+    )
+    rets_10td = []
+    for _, w in warning_csv_all.iterrows():
+        s_di = di_map.get(str(w["designated_date"]).replace("-", ""))
+        if s_di is None or s_di + 10 >= len(cal):
+            continue
+        try:
+            p0 = adj_lookup.loc[(w["issue_code"], s_di)]
+            p1 = adj_lookup.loc[(w["issue_code"], s_di + 10)]
+        except KeyError:
+            continue
+        if pd.notna(p0) and pd.notna(p1) and p0 > 0:
+            rets_10td.append(float(p1 / p0 - 1) * 100)
+    stats = {
+        "warning_after_10td": {
+            "count": len(rets_10td),
+            "median_ret_pct": round(float(np.median(rets_10td)), 2),
+            "mean_ret_pct": round(float(np.mean(rets_10td)), 2),
+            "negative_share": round(float(np.mean([r < 0 for r in rets_10td])), 4),
+            "period": f"{str(cal[0])[:4]}~{str(cal[-1])[:4]}",
+            "note_ko": "과거 투자경고 지정 종목의 지정일 이후 10영업일 수익률 분포(수정주가 기준). 미래 수익률 예측이 아닌 과거 통계입니다.",
+        }
+    }
+    (CACHE_DIR / "stats.json").write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2)
+    )
+    print(
+        f"지정 후 통계: {len(rets_10td)}건, 중앙값 {stats['warning_after_10td']['median_ret_pct']}%, 하락 비율 {stats['warning_after_10td']['negative_share']:.0%}"
+    )
+
     booster = xgb.Booster()
     booster.load_model(MODEL_DIR / "xgb_model.json")
     iso = joblib.load(MODEL_DIR / "isotonic.pkl")

@@ -149,6 +149,53 @@ export interface Guide {
   disclaimer: string;
 }
 
+// GET /api/search
+export interface SearchResult {
+  issue_code: string;
+  issue_name: string;
+  market: string;
+  close: number | null;
+  change_pct: number | null;
+  signal: Signal;
+  stage: Stage;
+  grade: ProbGrade;
+}
+
+export interface SearchResponse {
+  as_of: string;
+  results: SearchResult[];
+}
+
+// GET /api/stages — 시장경보 5단계 사다리 (제약·요건 원문 + 과거 통계)
+export interface StageInfo {
+  stage: Stage;
+  name_ko: string;
+  restrictions: string[];
+  restrictions_detail: GuideRestriction[];
+  note_ko: string | null;
+  halt_trigger?: GuideHaltTrigger | null;
+  alert_rules?: { name_ko: string; description_ko: string }[];
+  designation_ko?: string[];
+  within_days?: number;
+}
+
+export interface WarningAfterStats {
+  count: number;
+  median_ret_pct: number;
+  mean_ret_pct: number;
+  negative_share: number;
+  period: string;
+  note_ko: string;
+}
+
+export interface StagesResponse {
+  stages: StageInfo[];
+  stats: WarningAfterStats | null;
+  release_ko: string;
+  sources: Record<string, string>;
+  disclaimer: string;
+}
+
 // POST /api/chat
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -210,4 +257,7 @@ export const api = {
   whatif: (body: WhatIfRequest) => post<WhatIfResult>("/whatif", body),
   guide: (stage: Stage) => request<Guide>(`/guide/${stage}`),
   chat: (body: ChatRequest) => post<ChatResponse>("/chat", body),
+  search: (q: string) =>
+    request<SearchResponse>(`/search?q=${encodeURIComponent(q)}`),
+  stages: () => request<StagesResponse>("/stages"),
 };

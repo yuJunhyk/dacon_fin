@@ -17,6 +17,70 @@ import {
 } from "@/lib/api";
 import { STAGE_LABELS } from "@/lib/labels";
 import { ErrorCard, Spinner } from "@/components/Feedback";
+import { useStages } from "@/components/StageLadder";
+
+/** 아직 경고·위험이 아닌 단계에서: "지금 할 수 있는 것 vs 투자경고로 지정되면" 전후 비교.
+ *  제약 원문은 /api/stages(krx_restrictions.json)에서만 가져온다. */
+function BeforeAfterCompare() {
+  const data = useStages();
+  if (!data) return null;
+  const warning = data.stages.find((s) => s.stage === "warning");
+  if (!warning) return null;
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="rounded-xl border border-line bg-card p-4">
+        <p className="text-sm font-bold text-ink">
+          지금은 <span className="text-signal-blue">이렇게 거래할 수 있어요</span>
+        </p>
+        <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
+          <li>· 증거금 일부만으로 매수 주문 가능</li>
+          <li>· 신용융자로도 매수 가능</li>
+          <li>· 보유 주식을 담보(대용증권)로 활용 가능</li>
+        </ul>
+        <p className="mt-2.5 text-[11px] text-ink-3">
+          ※ 일반 종목 기준. 증권사별 정책에 따라 다를 수 있어요.
+        </p>
+      </div>
+      <div className="rounded-xl border border-signal-red/50 bg-signal-red/8 p-4">
+        <p className="text-sm font-bold text-ink">
+          투자경고로 지정되면 <span className="text-signal-red">이게 막혀요</span>
+        </p>
+        <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
+          {warning.restrictions_detail.map((r) => (
+            <li key={r.name_ko}>
+              · <span className="font-semibold text-ink">{r.name_ko}</span> —{" "}
+              {r.description_ko}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** 과거 투자경고 지정 후 실제로 무슨 일이 있었는지 — 예측이 아닌 과거 통계 */
+function HistoricalStat() {
+  const data = useStages();
+  if (!data?.stats) return null;
+  const s = data.stats;
+  return (
+    <div className="rounded-xl border border-line bg-card-deep p-4">
+      <p className="text-sm font-bold text-ink">
+        과거 투자경고 지정 종목들은 그 후 어떻게 됐을까요?
+      </p>
+      <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+        {s.period} 실제 지정 {s.count.toLocaleString()}건 기준, 지정 후
+        10영업일 동안{" "}
+        <strong className="text-ink">
+          {Math.round(s.negative_share * 100)}%가 하락
+        </strong>
+        했고 수익률 중앙값은{" "}
+        <strong className="text-ink">{s.median_ret_pct}%</strong>였습니다.
+      </p>
+      <p className="mt-1.5 text-[11px] leading-relaxed text-ink-3">{s.note_ko}</p>
+    </div>
+  );
+}
 
 function haltTriggerTitle(halt: GuideHaltTrigger): string {
   if (typeof halt !== "string" && halt.name_ko) return halt.name_ko;
@@ -73,9 +137,13 @@ function GuideContent({ guide }: { guide: Guide }) {
       </div>
 
       {guide.restrictions.length === 0 ? (
-        <p className="rounded-xl border border-line bg-card p-5 text-sm text-ink-2">
-          이 단계에서 적용되는 거래 제약이 없습니다.
-        </p>
+        <div className="space-y-4">
+          <p className="rounded-xl border border-line bg-card p-5 text-sm text-ink-2">
+            아직 이 단계에서는 거래 제약이 없어요. 하지만 투자경고로 지정되면
+            아래처럼 달라집니다.
+          </p>
+          <BeforeAfterCompare />
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {guide.restrictions.map((r, i) => (
@@ -104,6 +172,8 @@ function GuideContent({ guide }: { guide: Guide }) {
           </p>
         </div>
       )}
+
+      <HistoricalStat />
 
       {normalizeSources(guide.sources).length > 0 && (
         <div className="text-xs text-ink-3">

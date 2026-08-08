@@ -88,3 +88,26 @@ export const RULE_LABELS: Record<string, string> = {
 export function ruleLabel(id: string): string {
   return RULE_LABELS[id] ?? id;
 }
+
+/** 단계별 초보자용 한 줄 설명 — 제도 용어를 몰라도 이해되는 소비자 언어.
+ *  수치·제약 원문은 API(/api/stages, /api/guide)에서 오고, 여기는 정성적 풀이만 담는다. */
+export const STAGE_EXPLAIN: Record<string, string> = {
+  normal: "경보 이력이 없는 보통 상태예요. 거래에 아무 제약이 없어요.",
+  caution:
+    "거래소가 \"이 종목, 좀 이상한 움직임이 있어요\"라고 하루짜리 공지를 낸 적이 있는 상태예요. 아직 제약은 없어요.",
+  warning_alert:
+    "거래소가 \"여기서 더 급등하면 투자경고로 지정하겠다\"고 공식 예고한 상태예요. 마지막 경고장인 셈이에요.",
+  warning:
+    "과열이 공식 확인된 상태예요. 현금 100%로만 살 수 있고, 신용(빚내서 투자)으로는 살 수 없어요.",
+  risk: "가장 높은 경보 단계예요. 지정되는 순간 하루 동안 아예 거래가 정지돼요.",
+};
+
+/** 어려운 용어 툴팁 설명 */
+export const TERM_TIPS: Record<string, string> = {
+  proximity:
+    "거래소가 공표한 지정 요건(예: 5일간 60% 상승)에 현재 얼마나 가까운지를 %로 나타낸 값이에요. 100%면 요건을 이미 충족했다는 뜻이에요.",
+  transition:
+    "과거 5년간의 실제 지정 사례를 학습한 모델이 계산한, 앞으로 10영업일 안에 이 종목이 투자경고로 지정될 확률이에요. 주가 전망이 아니라 거래소 조치의 가능성이에요.",
+  basis:
+    "시세 데이터가 하루 늦게 공개되기 때문에 모든 진단은 전일 종가 기준이에요. 시장경보 제도 자체도 종가 기준으로 판정돼요.",
+};

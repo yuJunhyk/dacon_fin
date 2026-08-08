@@ -23,6 +23,8 @@ import { GaugeBar } from "@/components/GaugeBar";
 import { GradeBadge } from "@/components/GradeBadge";
 import { SignalDot } from "@/components/TrafficLight";
 import { ErrorCard, Spinner } from "@/components/Feedback";
+import { SearchBox } from "@/components/SearchBox";
+import { StageLadderFull } from "@/components/StageLadder";
 
 function errMessage(e: unknown): string {
   return e instanceof ApiError ? e.message : BACKEND_DOWN_MESSAGE;
@@ -243,18 +245,41 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
-          내 종목, 시장경보에 얼마나 가까울까?
-        </h1>
-        <p className="mt-1.5 text-sm text-ink-2">
-          거래소가 공표하기 전에, 지정 요건 근접도를 먼저 확인하세요. 모든
-          진단은 전일 종가 기준입니다.
-        </p>
+      <section className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
+            내 종목, 시장경보에 얼마나 가까울까?
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-2">
+            거래소가 공표하기 전에, 지정 요건 근접도를 먼저 확인하세요. 모든
+            진단은 전일 종가 기준입니다.
+          </p>
+        </div>
+        <SearchBox large />
+        <details className="group rounded-xl border border-line bg-card">
+          <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-sm font-semibold text-ink">
+            <span className="text-signal-yellow" aria-hidden>
+              💡
+            </span>
+            시장경보 제도가 처음이신가요? — 지정예고·투자경고가 뭔지 1분 안에
+            알아보기
+            <span className="ml-auto text-ink-3 transition-transform group-open:rotate-180">
+              ▾
+            </span>
+          </summary>
+          <div className="border-t border-line-soft px-5 py-4">
+            <StageLadderFull />
+          </div>
+        </details>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-ink">데모 프리셋</h2>
+        <h2 className="text-lg font-bold text-ink">
+          상황별로 미리 보기
+          <span className="ml-2 text-xs font-normal text-ink-3">
+            실제 있었던 세 가지 상황을 그 시점 그대로 재현했어요
+          </span>
+        </h2>
         {presetsError ? (
           <ErrorCard message={presetsError} onRetry={load} />
         ) : presets === null ? (

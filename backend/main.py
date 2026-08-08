@@ -53,6 +53,27 @@ BOOSTER.load_model(MODEL_DIR / "xgb_model.json")
 ISO = joblib.load(MODEL_DIR / "isotonic.pkl")
 
 SNAP_IDX = SNAPSHOTS.set_index(["as_of", "issue_code"])
+# 검색 인덱스: 최신 스냅샷 종목만 (캐시 기반 서빙이라 검색 대상도 캐시 내 종목으로 한정)
+SEARCH_POOL = (
+    SNAPSHOTS[SNAPSHOTS["as_of"] == LATEST][
+        [
+            "issue_code",
+            "issue_name",
+            "market",
+            "close",
+            "ret_1d",
+            "signal",
+            "stage",
+            "grade",
+        ]
+    ]
+    .dropna(subset=["issue_name"])
+    .reset_index(drop=True)
+)
+STATS_PATH = CACHE_DIR / "stats.json"
+STATS = (
+    json.loads(STATS_PATH.read_text(encoding="utf-8")) if STATS_PATH.exists() else {}
+)
 HIGH_PRECISION = METRICS["grades_test"]["high"]["precision"]
 GRADE_MEANING = (
     f"테스트 기간(2025년 하반기, 학습에 쓰지 않은 구간) '높음' 등급의 정밀도는 {HIGH_PRECISION:.0%}입니다 — "
@@ -87,6 +108,74 @@ def get_closes(issue_code: str, as_of: str) -> list[float]:
 @app.get("/api/presets")
 def presets():
     return PRESETS
+
+
+@app.get("/api/search")
+def search(q: str = ""):
+    """종목명 부분일치 / 종목코드 전방일치 검색 (최신 스냅샷 종목 한정, 최대 10건)."""
+    q = q.strip()
+    if len(q) < 1:
+        return {"as_of": LATEST, "results": []}
+    if q.isdigit():
+        mask = SEARCH_POOL["issue_code"].str.startswith(q)
+    else:
+        mask = SEARCH_POOL["issue_name"].str.contains(q, case=False, regex=False)
+    hits = SEARCH_POOL[mask].head(10)
+    return {
+        "as_of": LATEST,
+        "results": [
+            {
+                "issue_code": r.issue_code,
+                "issue_name": r.issue_name,
+                "market": r.market,
+                "close": None if pd.isna(r.close) else float(r.close),
+                "change_pct": None if pd.isna(r.ret_1d) else round(float(r.ret_1d), 2),
+                "signal": r.signal,
+                "stage": r.stage,
+                "grade": r.grade,
+            }
+            for r in hits.itertuples()
+        ],
+    }
+
+
+@app.get("/api/stages")
+def stages():
+    """시장경보 5단계 사다리 — 단계별 제약(원문)과 지정예고 요건. 수치는 전부 JSON 원문."""
+    order = ["normal", "caution", "warning_alert", "warning", "risk"]
+    rest_stages = rules_engine.RESTRICTIONS["stages"]
+    out = []
+    for s in order:
+        info = rest_stages.get(s, {})
+        entry = {
+            "stage": s,
+            "name_ko": STAGE_KO.get(s, s),
+            "restrictions": [r["name_ko"] for r in info.get("restrictions", [])],
+            "restrictions_detail": info.get("restrictions", []),
+            "note_ko": info.get("note_ko"),
+            "halt_trigger": info.get("halt_trigger"),
+        }
+        if s == "normal":
+            entry["note_ko"] = "경보 이력이 없는 상태입니다. 거래 제약이 없습니다."
+        if s == "warning_alert":
+            entry["alert_rules"] = [
+                {"name_ko": r["name_ko"], "description_ko": r["description_ko"]}
+                for r in rules_engine.RULES["warning_alert_rules"]
+            ]
+            entry["designation_ko"] = rules_engine.RULES["warning_designation"][
+                "requirements_ko"
+            ]
+            entry["within_days"] = rules_engine.RULES["warning_designation"][
+                "within_days_after_alert"
+            ]
+        out.append(entry)
+    return {
+        "stages": out,
+        "stats": STATS.get("warning_after_10td"),
+        "release_ko": rules_engine.RULES["warning_designation"]["release_ko"],
+        "sources": rules_engine.RESTRICTIONS["sources"],
+        "disclaimer": DISCLAIMER,
+    }
 
 
 @app.get("/api/board")

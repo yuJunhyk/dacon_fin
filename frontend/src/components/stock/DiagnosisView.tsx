@@ -13,12 +13,16 @@ import {
   fmtPp,
   fmtProb,
   SIGNAL_LABELS,
+  STAGE_EXPLAIN,
   STAGE_LABELS,
+  TERM_TIPS,
 } from "@/lib/labels";
 import { GaugeBar, ratioToSignal } from "@/components/GaugeBar";
 import { GradeBadge } from "@/components/GradeBadge";
 import { TrafficLight } from "@/components/TrafficLight";
 import { PriceChart } from "@/components/PriceChart";
+import { InfoTip } from "@/components/InfoTip";
+import { StageLadderCompact } from "@/components/StageLadder";
 
 function AlertContextChips({ data }: { data: Diagnose }) {
   const ctx = data.alert_context;
@@ -105,13 +109,14 @@ function Hero({ data }: { data: Diagnose }) {
             <p className="mt-1.5 text-xl font-bold text-ink">
               {STAGE_LABELS[data.stage]}
             </p>
-            <p className="mt-1 text-xs text-ink-3">
-              신호등: {SIGNAL_LABELS[data.signal]}
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
+              {STAGE_EXPLAIN[data.stage]}
             </p>
           </div>
           <div className="rounded-xl border border-line-soft bg-card-deep p-4">
-            <p className="text-xs text-ink-3">
+            <p className="flex items-center gap-1.5 text-xs text-ink-3">
               {data.transition.horizon_days}영업일 내 투자경고 지정 전이 확률
+              <InfoTip text={TERM_TIPS.transition} />
             </p>
             <div className="mt-1.5 flex items-center gap-2.5">
               <span className="text-xl font-bold text-ink">
@@ -128,6 +133,13 @@ function Hero({ data }: { data: Diagnose }) {
 
       <div className="mt-5 border-t border-line-soft pt-4">
         <AlertContextChips data={data} />
+      </div>
+
+      <div className="mt-5 border-t border-line-soft pt-4">
+        <p className="mb-2 text-xs text-ink-3">
+          시장경보 단계에서 지금 어디쯤일까요?
+        </p>
+        <StageLadderCompact current={data.stage} />
       </div>
     </section>
   );
@@ -225,8 +237,9 @@ export function DiagnosisView({
   return (
     <div className="space-y-6">
       <section>
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-center gap-2">
           <h2 className="text-lg font-bold text-ink">지정 요건 근접도</h2>
+          <InfoTip text={TERM_TIPS.proximity} />
           <span className="text-xs text-ink-3">
             규칙 엔진 — 시장감시규정 요건 대비 현재 위치
           </span>

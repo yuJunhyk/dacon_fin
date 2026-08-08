@@ -1,0 +1,315 @@
+"use client";
+
+// 행동 가이드: 현재 단계의 거래 제약 카드(krx_restrictions 원문) + 거래정지
+// 트리거 경고 + 근거 출처. 하단에 대화형 안내 챗(POST /api/chat).
+// 진단만 하고 끝나지 않도록, 진단 결과가 곧장 제약·행동 안내로 이어진다.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  api,
+  ApiError,
+  BACKEND_DOWN_MESSAGE,
+  type ChatTurn,
+  type Diagnose,
+  type Guide,
+  type GuideHaltTrigger,
+  type GuideSource,
+} from "@/lib/api";
+import { STAGE_LABELS } from "@/lib/labels";
+import { ErrorCard, Spinner } from "@/components/Feedback";
+
+function haltTriggerTitle(halt: GuideHaltTrigger): string {
+  if (typeof halt !== "string" && halt.name_ko) return halt.name_ko;
+  return "매매거래정지 트리거";
+}
+
+function haltTriggerText(halt: GuideHaltTrigger): string {
+  if (typeof halt === "string") return halt;
+  return (
+    halt.description_ko ??
+    halt.condition_ko ??
+    "지정 중 추가 급등 시 매매거래정지가 발동될 수 있습니다."
+  );
+}
+
+// sources 키(실측: warning/risk/easylaw) → 한글 라벨
+const SOURCE_KEY_LABELS: Record<string, string> = {
+  warning: "KRX 시장경보(투자경고)",
+  risk: "KRX 시장경보(투자위험)",
+  easylaw: "생활법령정보",
+};
+
+/** 배열형·객체맵형 sources를 모두 {label, url}[] 로 정규화 */
+function normalizeSources(
+  sources: GuideSource[] | Record<string, string>,
+): { label: string; url: string | null }[] {
+  if (Array.isArray(sources)) {
+    return sources.map((src) => {
+      if (typeof src === "string") {
+        return { label: src, url: src.startsWith("http") ? src : null };
+      }
+      return {
+        label: src.name ?? src.label ?? src.url ?? "출처",
+        url: src.url ?? null,
+      };
+    });
+  }
+  return Object.entries(sources).map(([key, url]) => ({
+    label: SOURCE_KEY_LABELS[key] ?? key,
+    url,
+  }));
+}
+
+function GuideContent({ guide }: { guide: Guide }) {
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-baseline gap-2.5">
+        <h2 className="text-lg font-bold text-ink">
+          「{guide.name_ko}」 단계에 적용되는 거래 제약
+        </h2>
+        <span className="text-xs text-ink-3">
+          KRX 규정 원문 기반 — {STAGE_LABELS[guide.stage]}
+        </span>
+      </div>
+
+      {guide.restrictions.length === 0 ? (
+        <p className="rounded-xl border border-line bg-card p-5 text-sm text-ink-2">
+          이 단계에서 적용되는 거래 제약이 없습니다.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {guide.restrictions.map((r, i) => (
+            <div key={r.name_ko} className="rounded-xl border border-line bg-card p-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-signal-red/50 bg-signal-red/12 text-xs font-bold tabular-nums text-ink">
+                  {i + 1}
+                </span>
+                <p className="text-sm font-bold text-ink">{r.name_ko}</p>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                {r.description_ko}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {guide.halt_trigger != null && (
+        <div className="rounded-xl border border-signal-red/60 bg-signal-red/10 p-4">
+          <p className="text-sm font-bold text-ink">
+            {haltTriggerTitle(guide.halt_trigger)}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+            {haltTriggerText(guide.halt_trigger)}
+          </p>
+        </div>
+      )}
+
+      {normalizeSources(guide.sources).length > 0 && (
+        <div className="text-xs text-ink-3">
+          <span className="font-semibold">근거: </span>
+          {normalizeSources(guide.sources).map(({ label, url }, i) => (
+            <span key={`${i}-${label}`}>
+              {i > 0 && " · "}
+              {url ? (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-line underline-offset-2 hover:text-ink-2"
+                >
+                  {label}
+                </a>
+              ) : (
+                label
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <p className="text-[11px] leading-relaxed text-ink-3">{guide.disclaimer}</p>
+    </div>
+  );
+}
+
+interface ChatMessage extends ChatTurn {
+  grounded?: boolean;
+}
+
+const SUGGESTED_QUESTIONS = [
+  "신용으로 사면 어떻게 돼?",
+  "지정되면 언제 풀려?",
+  "매매거래정지는 언제 되나요?",
+];
+
+function ChatSection({ diagnose }: { diagnose: Diagnose }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages, sending]);
+
+  const send = useCallback(
+    (question: string) => {
+      const q = question.trim();
+      if (!q || sending) return;
+      const history: ChatTurn[] = messages.map(({ role, content }) => ({
+        role,
+        content,
+      }));
+      setError(null);
+      setInput("");
+      setSending(true);
+      setMessages((prev) => [...prev, { role: "user", content: q }]);
+      api
+        .chat({
+          issue_code: diagnose.issue_code,
+          as_of: diagnose.as_of,
+          question: q,
+          history,
+        })
+        .then((res) => {
+          setMessages((cur) => [
+            ...cur,
+            { role: "assistant", content: res.answer, grounded: res.grounded },
+          ]);
+        })
+        .catch((e: unknown) => {
+          setError(e instanceof ApiError ? e.message : BACKEND_DOWN_MESSAGE);
+        })
+        .finally(() => setSending(false));
+    },
+    [diagnose.issue_code, diagnose.as_of, sending, messages],
+  );
+
+  return (
+    <section className="rounded-xl border border-line bg-card p-5">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h3 className="text-base font-bold text-ink">무엇이든 물어보세요</h3>
+        <span className="text-xs text-ink-3">
+          제도 요건·거래 제약은 규정 데이터에서, 설명은 AI가 안내합니다
+        </span>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="mt-4 max-h-80 space-y-3 overflow-y-auto pr-1"
+      >
+        {messages.length === 0 && (
+          <p className="py-4 text-center text-sm text-ink-3">
+            아래 추천 질문을 누르거나 직접 입력해 보세요.
+          </p>
+        )}
+        {messages.map((m, i) => (
+          <div
+            key={i}
+            className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+          >
+            <div
+              className={`max-w-[75%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                m.role === "user"
+                  ? "bg-signal-blue/20 text-ink"
+                  : "border border-line bg-card-deep text-ink"
+              }`}
+            >
+              {m.role === "assistant" && m.grounded === false && (
+                <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-[10px] font-semibold text-ink-3">
+                  간이 답변(규칙 기반)
+                </span>
+              )}
+              <p className="whitespace-pre-wrap">{m.content}</p>
+            </div>
+          </div>
+        ))}
+        {sending && (
+          <div className="flex justify-start">
+            <div className="rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink-3">
+              답변 작성 중…
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <p className="mt-3 rounded-lg border border-signal-red/40 bg-signal-red/8 px-3 py-2 text-xs text-ink-2">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {SUGGESTED_QUESTIONS.map((q) => (
+          <button
+            key={q}
+            type="button"
+            onClick={() => send(q)}
+            disabled={sending}
+            className="rounded-full border border-line bg-card-deep px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-signal-blue/50 hover:text-ink disabled:opacity-50"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="예: 투자경고로 지정되면 내 주문에 어떤 제약이 생기나요?"
+          className="flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-signal-blue/60 focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={sending || input.trim() === ""}
+          className="rounded-xl border border-signal-blue/60 bg-signal-blue/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-signal-blue/25 disabled:opacity-50"
+        >
+          보내기
+        </button>
+      </form>
+    </section>
+  );
+}
+
+export function GuidePanel({ diagnose }: { diagnose: Diagnose }) {
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    setGuide(null);
+    setError(null);
+    api
+      .guide(diagnose.stage)
+      .then(setGuide)
+      .catch((e: unknown) =>
+        setError(e instanceof ApiError ? e.message : BACKEND_DOWN_MESSAGE),
+      );
+  }, [diagnose.stage]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <div className="space-y-6">
+      {error ? (
+        <ErrorCard message={error} onRetry={load} />
+      ) : guide === null ? (
+        <Spinner label="행동 가이드를 불러오는 중…" />
+      ) : (
+        <GuideContent guide={guide} />
+      )}
+      <ChatSection diagnose={diagnose} />
+    </div>
+  );
+}

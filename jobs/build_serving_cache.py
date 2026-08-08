@@ -50,9 +50,18 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
     ]
     warn26 = warning[warning["designated_date"] >= "2026-01-01"]
 
+    # 스냅샷 조회용 룩업 — 프리셋은 반드시 as_of에 시세가 존재해야 한다(장기 거래정지 종목 배제)
+    lookup = df.set_index(["issue_code", "di"])[["close", "issue_name", "prox_max"]]
+
+    def row_at(code: str, di: int):
+        try:
+            r = lookup.loc[(code, di)]
+            return r if pd.notna(r["close"]) else None
+        except KeyError:
+            return None
+
     # ① 지정예고 → 며칠 뒤 실제 지정된 사례 (예고 상태 시점을 as_of로)
     #    가격 급등형 예고(근접도 높음)를 우선한다 — 불건전요건 유형은 게이지가 낮아 데모 부적합
-    prox_lookup = df.set_index(["issue_code", "di"])["prox_max"]
     best_alert = None
     for _, a in alerts.iterrows():
         a_di = di_map.get(to_ymd(a["designated_date"]))
@@ -67,9 +76,13 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
         w_di = di_map.get(to_ymd(w.iloc[0]["designated_date"]))
         if w_di is None or not (3 <= w_di - a_di <= 10):
             continue
-        prox = float(prox_lookup.get((a["issue_code"], a_di), 0.0) or 0.0)
+        row = row_at(a["issue_code"], a_di)
+        if row is None:
+            continue
+        prox = float(row["prox_max"]) if pd.notna(row["prox_max"]) else 0.0
         cand = {
             "code": a["issue_code"],
+            "name": row["issue_name"],
             "a_di": a_di,
             "gap": w_di - a_di,
             "warn_date": w.iloc[0]["designated_date"],
@@ -81,7 +94,7 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
         ):
             best_alert = cand
 
-    # ② 투자경고 지정 중 사례 (지정 2영업일 뒤를 as_of로, 해제 전이어야 함)
+    # ② 투자경고 지정 중 사례 (지정 2영업일 뒤를 as_of로, 해제 전 + 시세 존재)
     best_warn = None
     for _, w in warn26.sort_values("designated_date", ascending=False).iterrows():
         w_di = di_map.get(to_ymd(w["designated_date"]))
@@ -89,20 +102,26 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
             continue
         released = str(w["released_date"])
         r_di = di_map.get(to_ymd(released)) if released[:4].isdigit() else len(cal) - 1
-        if r_di is not None and w_di + 2 < r_di:
+        row = row_at(w["issue_code"], w_di + 2)
+        if r_di is not None and w_di + 2 < r_di and row is not None:
             best_warn = {
                 "code": w["issue_code"],
+                "name": row["issue_name"],
                 "as_di": w_di + 2,
                 "warn_date": w["designated_date"],
                 "released": released,
             }
             break
 
+    calm_row = row_at(CALM_PRESET_CODE, len(cal) - 1)
     presets = [
         {
             "id": "calm",
             "label": "평온한 대형주",
             "issue_code": CALM_PRESET_CODE,
+            "issue_name": (
+                calm_row["issue_name"] if calm_row is not None else CALM_PRESET_CODE
+            ),
             "as_of": str(cal[-1]),
             "description": "지정 요건과 거리가 먼 정상 상태 — 신호등의 '파란불' 기준선",
             "epilogue": "",
@@ -114,6 +133,7 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
                 "id": "alert",
                 "label": "지정예고 상태 (데모 하이라이트)",
                 "issue_code": best_alert["code"],
+                "issue_name": best_alert["name"],
                 "as_of": str(cal[best_alert["a_di"]]),
                 "description": "투자경고 지정예고가 공표된 직후 시점 — 요건 근접도와 전이 확률이 치솟은 상태",
                 "epilogue": f"이 시점에서 {best_alert['gap']}영업일 뒤({best_alert['warn_date']}) 실제로 투자경고에 지정됐습니다.",
@@ -125,6 +145,7 @@ def pick_presets(cal: np.ndarray, di_map: dict, df: pd.DataFrame) -> list[dict]:
                 "id": "warning",
                 "label": "투자경고 지정 중",
                 "issue_code": best_warn["code"],
+                "issue_name": best_warn["name"],
                 "as_of": str(cal[best_warn["as_di"]]),
                 "description": f"투자경고 지정({best_warn['warn_date']}) 이틀 뒤 — 거래 제약이 발동 중인 상태",
                 "epilogue": f"해제일: {best_warn['released']}",

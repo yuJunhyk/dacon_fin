@@ -219,7 +219,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
             >
               {m.role === "assistant" && m.grounded === false && (
                 <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-[10px] font-semibold text-ink-3">
-                  간이 답변(규칙 기반)
+                  규칙 기반 답변
                 </span>
               )}
               <p className="whitespace-pre-wrap">{m.content}</p>

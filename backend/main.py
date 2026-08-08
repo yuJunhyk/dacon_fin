@@ -237,17 +237,12 @@ class ChatRequest(BaseModel):
     history: list[dict] = []
 
 
-def fallback_answer(stage: str) -> str:
+def _stage_restrictions_text(stage: str) -> list[str]:
     info = rules_engine.RESTRICTIONS["stages"].get(
         stage, rules_engine.RESTRICTIONS["stages"]["caution"]
     )
     lines = [f"현재 단계는 '{info['name_ko']}'입니다."]
     if info.get("restrictions"):
-        lines.append(
-            "적용되는 거래 제약: "
-            + ", ".join(r["name_ko"] for r in info["restrictions"])
-            + "."
-        )
         lines += [
             f"- {r['name_ko']}: {r['description_ko']}" for r in info["restrictions"]
         ]
@@ -255,6 +250,58 @@ def fallback_answer(stage: str) -> str:
         lines.append(info.get("note_ko", "현재 단계에서는 거래 제약이 없습니다."))
     if info.get("halt_trigger"):
         lines.append(f"주의: {info['halt_trigger']['description_ko']}")
+    return lines
+
+
+def fallback_answer(stage: str, question: str = "") -> str:
+    """규칙 기반 Q&A — 질문 키워드에 해당하는 규칙 원문을 골라 답한다 (LLM 미사용, 비용 0).
+
+    수치·제약은 전부 rules_krx.json / krx_restrictions.json 원문 인용이다.
+    """
+    q = question or ""
+    info = rules_engine.RESTRICTIONS["stages"].get(
+        stage, rules_engine.RESTRICTIONS["stages"]["caution"]
+    )
+    lines: list[str] = []
+
+    if any(k in q for k in ("신용", "미수", "증거금", "대용")):
+        lines.append(f"'{info['name_ko']}' 단계의 매수 관련 제약입니다.")
+        rels = [
+            r
+            for r in info.get("restrictions", [])
+            if r["id"] in ("margin_100", "no_credit_purchase", "no_collateral")
+        ]
+        if rels:
+            lines += [f"- {r['name_ko']}: {r['description_ko']}" for r in rels]
+        else:
+            lines.append(
+                "현재 단계에서는 신용·증거금 관련 제약이 없습니다. 다만 투자경고로 지정되면 "
+                "위탁증거금 100% 납부, 신용융자 매수 금지, 대용증권 불인정이 적용됩니다."
+            )
+    elif any(k in q for k in ("해제", "언제 풀", "풀려", "언제까지")):
+        wd = rules_engine.RULES["warning_designation"]
+        lines.append(f"해제 기준: {wd['release_ko']}.")
+        lines.append(
+            f"해제 후에도 {rules_engine.RULES['redesignation_limit_business_days']}영업일 내 "
+            "재지정 제한 규정이 적용됩니다(2025-12 개정)."
+        )
+    elif any(k in q for k in ("정지", "거래 못", "매매 못")):
+        halt = rules_engine.RESTRICTIONS["stages"]["warning"]["halt_trigger"]
+        lines.append(f"매매거래정지 조건: {halt['description_ko']}")
+        lines.append("투자위험종목은 지정과 동시에 1일간 매매거래가 정지됩니다.")
+    elif any(k in q for k in ("요건", "기준", "왜 지정", "어떻게 지정")):
+        lines.append("투자경고 지정예고의 가격 기반 요건(종가 기준)입니다.")
+        lines += [
+            f"- {r['name_ko']}: {r['description_ko']}"
+            for r in rules_engine.RULES["warning_alert_rules"]
+        ]
+        lines.append(
+            "지정예고 후 10영업일 내 요건 재충족 + 15일 중 최고가 + 지수 대비 배수 조건을 "
+            "충족하면 투자경고로 지정됩니다."
+        )
+    else:
+        lines += _stage_restrictions_text(stage)
+
     lines.append(DISCLAIMER)
     return "\n".join(lines)
 
@@ -263,8 +310,12 @@ def fallback_answer(stage: str) -> str:
 def chat(req: ChatRequest):
     key = resolve_as_of(req.as_of)
     row = get_row(req.issue_code, key)
+    # 기본 동작은 규칙 기반 Q&A(비용 0 원칙). LLM은 키를 설정한 경우에만 켜지는 옵션.
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        return {"answer": fallback_answer(row["stage"]), "grounded": False}
+        return {
+            "answer": fallback_answer(row["stage"], req.question),
+            "grounded": False,
+        }
 
     import anthropic
 

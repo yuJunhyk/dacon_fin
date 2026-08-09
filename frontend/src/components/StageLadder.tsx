@@ -60,14 +60,14 @@ export function StageLadderCompact({ current }: { current: Stage }) {
               />
             </div>
             <span
-              className={`text-center text-2xs leading-tight ${i === idx ? "font-bold text-ink" : "text-ink-3"}`}
+              className={`text-center text-label leading-tight ${i === idx ? "font-bold text-ink" : "text-ink-3"}`}
             >
               {STAGE_LABELS[s]}
             </span>
           </li>
         ))}
       </ol>
-      <p className="mt-3 rounded-lg border border-line-soft bg-card-deep px-3.5 py-2.5 text-sm leading-relaxed text-ink-2">
+      <p className="mt-3 rounded-lg border border-line-soft bg-card-deep px-3.5 py-2.5 text-body leading-relaxed text-ink-2">
         {STAGE_EXPLAIN[current]}
       </p>
     </div>
@@ -79,7 +79,7 @@ export function StageLadderFull() {
   const data = useStages();
   return (
     <div className="space-y-3">
-      <p className="text-sm leading-relaxed text-ink-2">
+      <p className="text-body leading-relaxed text-ink-2">
         한국거래소는 이상 과열 종목을 아래 순서로 경보합니다. 단계가 올라갈수록
         실제 거래 제약이 하나씩 늘어납니다.
       </p>
@@ -93,28 +93,28 @@ export function StageLadderFull() {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-2xs font-bold text-white ${STEP_COLOR[s]}`}
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-label font-bold text-white ${STEP_COLOR[s]}`}
                 >
                   {i + 1}
                 </span>
-                <span className="text-sm font-bold text-ink">
+                <span className="text-body font-bold text-ink">
                   {STAGE_LABELS[s]}
                 </span>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+              <p className="mt-1.5 text-body leading-relaxed text-ink-2">
                 {STAGE_EXPLAIN[s]}
               </p>
               {info && info.restrictions.length > 0 && (
-                <p className="mt-2 text-xs leading-relaxed text-ink-3">
+                <p className="mt-2 text-label leading-relaxed text-ink-3">
                   적용 제약: {info.restrictions.join(" · ")}
                 </p>
               )}
               {s === "warning_alert" && info?.alert_rules && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-medium text-info-text">
+                  <summary className="cursor-pointer text-label font-medium text-info-text">
                     지정예고가 나오는 공식 요건 보기 (거래소 규정 원문)
                   </summary>
-                  <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-ink-3">
+                  <ul className="mt-1.5 space-y-1 text-label leading-relaxed text-ink-3">
                     {info.alert_rules.map((r) => (
                       <li key={r.name_ko}>
                         · <span className="text-ink-2">{r.name_ko}</span> —{" "}
@@ -136,10 +136,10 @@ export function StageLadderFull() {
       </ol>
       {data?.stats && (
         <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
-          <p className="text-sm font-bold text-ink">
+          <p className="text-body font-bold text-ink">
             투자경고, 얼마나 위험한 상태일까요?
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+          <p className="mt-1.5 text-body leading-relaxed text-ink-2">
             {data.stats.period} 실제 투자경고 지정{" "}
             {data.stats.count.toLocaleString()}건을 보면, 지정 후
             10영업일 동안 주가가{" "}
@@ -150,7 +150,7 @@ export function StageLadderFull() {
             <strong className="text-ink">{data.stats.median_ret_pct}%</strong>
             였습니다.
           </p>
-          <p className="mt-1.5 text-xs text-ink-3">{data.stats.note_ko}</p>
+          <p className="mt-1.5 text-label text-ink-3">{data.stats.note_ko}</p>
         </div>
       )}
     </div>

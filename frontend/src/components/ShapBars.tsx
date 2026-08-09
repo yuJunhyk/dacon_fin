@@ -1,12 +1,16 @@
-// SHAP 기여도 수평 막대 — 0 기준선 중심, 확률을 올린 요인은 오른쪽,
-// 내린 요인은 왼쪽. 절댓값 내림차순 정렬.
+// SHAP 기여도 — 요인마다 막대(수치)와 소비자 문장을 한 줄로 묶는다.
+// 0 기준선 중심으로 확률을 올린 요인은 오른쪽, 내린 요인은 왼쪽. 절댓값 내림차순.
 //
-// 소비자 문장 카드를 대체하지 않고 그 앞에 놓는다. "수치를 보여주되 문장으로 풀어준다"가
-// 이 서비스의 설명 방식이고, 깔끔함을 이유로 근거를 감추지 않는다.
+// 예전에는 막대 아래에 같은 3요인을 카드로 한 번 더 그렸는데, 같은 정보를 두 번
+// 읽게 하는 구조였다. 수치와 문장을 한 항목 안에 두면 한 번만 읽고도 이해된다.
 // 색만으로 방향을 전달하지 않도록 부호가 붙은 값(+8.2%p)을 항상 병기한다.
 
 import type { ShapCardData } from "@/lib/api";
 import { fmtPp } from "@/lib/labels";
+import { InfoTip } from "@/components/InfoTip";
+
+const METHOD_NOTE =
+  "모델이 확률을 계산할 때 각 요인이 기여한 정도(SHAP)입니다. 주가 방향 전망이 아니라, 거래소가 투자경고로 지정할 가능성에 대한 기여도입니다.";
 
 export function ShapBars({ cards }: { cards: ShapCardData[] }) {
   if (cards.length === 0) return null;
@@ -25,10 +29,9 @@ export function ShapBars({ cards }: { cards: ShapCardData[] }) {
   if (total < 0.005) {
     return (
       <div className="rounded-xl border border-line bg-card p-5">
-        <p className="text-sm font-bold text-ink">요인별 기여도</p>
-        <p className="mt-2 text-sm leading-relaxed text-ink-2">
-          지정 확률을 끌어올린 요인이 없습니다. 모델이 본 어떤 지표도 이 종목의
-          지정 가능성을 유의미하게 높이지 않았어요.
+        <p className="text-title-3 font-semibold text-ink">요인별 기여도</p>
+        <p className="prose-ko mt-2 text-body text-ink-2">
+          지정 확률을 끌어올린 요인이 없어요.
         </p>
       </div>
     );
@@ -38,61 +41,60 @@ export function ShapBars({ cards }: { cards: ShapCardData[] }) {
 
   return (
     <div className="rounded-xl border border-line bg-card p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-sm font-bold text-ink">요인별 기여도</p>
-        <p className="text-2xs text-ink-3">
-          오른쪽(빨강)은 지정 확률을 올린 요인, 왼쪽(파랑)은 내린 요인
-        </p>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-title-3 font-semibold text-ink">요인별 기여도</p>
+        <InfoTip text={METHOD_NOTE} />
+        <p className="text-label text-ink-3">오른쪽으로 갈수록 확률을 올린 요인</p>
       </div>
 
-      <ul className="mt-4 space-y-2.5">
+      <ul className="mt-4 space-y-4">
         {sorted.map((c, i) => {
           const up = c.delta_pp >= 0;
           const widthPct = (Math.abs(c.delta_pp) / total) * 100;
           return (
-            <li key={c.feature} className="flex items-center gap-3">
-              <span
-                className="w-[30%] shrink-0 truncate text-xs text-ink-2 md:w-[24%]"
-                title={c.name_ko}
-              >
-                {c.name_ko}
-              </span>
-              <div className="relative h-5 flex-1 rounded bg-card-deep">
+            <li key={c.feature}>
+              <div className="flex items-center gap-3">
                 <span
-                  aria-hidden
-                  className="absolute inset-y-0 w-px bg-line"
-                  style={{ left: `${zeroPct}%` }}
-                />
+                  className="w-[30%] shrink-0 truncate text-cell text-ink-2 md:w-[24%]"
+                  title={c.name_ko}
+                >
+                  {c.name_ko}
+                </span>
+                <div className="relative h-5 flex-1 rounded bg-card-deep">
+                  <span
+                    aria-hidden
+                    className="absolute inset-y-0 w-px bg-line"
+                    style={{ left: `${zeroPct}%` }}
+                  />
+                  <span
+                    aria-hidden
+                    data-dir={up ? "up" : "down"}
+                    className="shap-bar absolute inset-y-1 rounded-sm"
+                    style={{
+                      width: `${widthPct}%`,
+                      background: up ? "var(--color-up)" : "var(--color-down)",
+                      animationDelay: `${i * 70}ms`,
+                      ...(up
+                        ? { left: `${zeroPct}%` }
+                        : { right: `${100 - zeroPct}%` }),
+                    }}
+                  />
+                </div>
                 <span
-                  aria-hidden
-                  data-dir={up ? "up" : "down"}
-                  className="shap-bar absolute inset-y-1 rounded-sm"
-                  style={{
-                    width: `${widthPct}%`,
-                    background: up ? "var(--color-up)" : "var(--color-down)",
-                    animationDelay: `${i * 70}ms`,
-                    ...(up
-                      ? { left: `${zeroPct}%` }
-                      : { right: `${100 - zeroPct}%` }),
-                  }}
-                />
+                  className={`w-[4.5rem] shrink-0 text-right text-cell font-bold tabular-nums ${
+                    up ? "text-up" : "text-down"
+                  }`}
+                >
+                  {fmtPp(c.delta_pp)}
+                </span>
               </div>
-              <span
-                className={`w-[4.5rem] shrink-0 text-right text-xs font-bold tabular-nums ${
-                  up ? "text-up" : "text-down"
-                }`}
-              >
-                {fmtPp(c.delta_pp)}
-              </span>
+              <p className="prose-ko mt-1.5 text-body text-ink-2 md:ml-[calc(24%+0.75rem)]">
+                {c.sentence}
+              </p>
             </li>
           );
         })}
       </ul>
-
-      <p className="mt-3.5 border-t border-line-soft pt-3 text-2xs leading-relaxed text-ink-3">
-        모델이 확률을 계산할 때 각 요인이 기여한 정도(SHAP)입니다. 주가 방향
-        전망이 아니라 거래소가 투자경고로 지정할 가능성에 대한 기여도입니다.
-      </p>
     </div>
   );
 }

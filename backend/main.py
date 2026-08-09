@@ -77,10 +77,15 @@ STATS = (
     json.loads(STATS_PATH.read_text(encoding="utf-8")) if STATS_PATH.exists() else {}
 )
 HIGH_PRECISION = METRICS["grades_test"]["high"]["precision"]
+BASE_RATE = METRICS["model"]["test"]["base_rate"]
+# 화면에는 한 줄만 보이고, 근거 수치는 툴팁(grade_detail)으로 접어 둔다.
+# 정밀도·기저율은 심사에서 모델 성능을 방어하는 근거라 지우지 않고 옮기기만 한다.
 GRADE_MEANING = (
-    f"테스트 기간(2025년 하반기, 학습에 쓰지 않은 구간) '높음' 등급의 정밀도는 {HIGH_PRECISION:.0%}입니다 — "
-    f"높음이 뜬 종목 100개 중 약 {HIGH_PRECISION * 100:.0f}개가 10영업일 내 실제로 투자경고에 지정됐습니다. "
-    f"같은 기간 전체 관심권 종목의 지정 비율은 {METRICS['model']['test']['base_rate']:.1%}입니다."
+    f"'높음'이 뜬 종목 100개 중 약 {HIGH_PRECISION * 100:.0f}개가 실제로 지정됐어요."
+)
+GRADE_DETAIL = (
+    f"학습에 쓰지 않은 2025년 하반기 기준입니다. '높음' 등급의 정밀도는 {HIGH_PRECISION:.0%}이고, "
+    f"같은 기간 전체 관심권 종목의 지정 비율(기저율)은 {BASE_RATE:.1%}입니다."
 )
 
 app = FastAPI(title="테마주 과열 신호등 API")
@@ -298,6 +303,7 @@ def diagnose(issue_code: str, as_of: str = "latest"):
             "grade": row["grade"],
             "horizon_days": 10,
             "grade_meaning": GRADE_MEANING,
+            "grade_detail": GRADE_DETAIL,
         },
         "shap_cards": cards[:3],
         "alert_context": {

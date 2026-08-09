@@ -101,15 +101,15 @@ function ScenarioTooltip({ active, payload }: TooltipProps) {
   const isScenario = row.projected !== null && row.actual === null;
   return (
     <div className="rounded-lg border border-line bg-card-raise px-3 py-2 shadow-lg">
-      <p className="text-2xs text-ink-3">
+      <p className="text-label text-ink-3">
         {row.label}
         {isScenario ? " · 가정" : ""}
       </p>
-      <p className="mt-0.5 text-sm font-bold tabular-nums text-ink">
+      <p className="mt-0.5 text-body font-bold tabular-nums text-ink">
         {fmtNum(value)}원
       </p>
       {row.triggered && (
-        <p className="mt-0.5 text-xs font-bold text-up">{row.triggered}</p>
+        <p className="mt-0.5 text-label font-bold text-up">{row.triggered}</p>
       )}
     </div>
   );
@@ -206,7 +206,7 @@ export function ScenarioChart({
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs text-ink-3">
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-ink-3">
         <span className="flex items-center gap-1.5">
           <span
             aria-hidden

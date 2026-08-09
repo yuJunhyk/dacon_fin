@@ -4,16 +4,14 @@
 // SHAP 설명 카드 + 최근 60일 종가 차트.
 // heroOnly 모드는 탭 상단에 상시 노출되는 히어로만 렌더링한다.
 
-import type { Diagnose, ProximityItem, ShapCardData } from "@/lib/api";
+import type { Diagnose, ProximityItem } from "@/lib/api";
 import {
   changeColorClass,
   fmtDate,
   fmtNum,
   fmtPct,
-  fmtPp,
   fmtProb,
   SIGNAL_LABELS,
-  STAGE_EXPLAIN,
   STAGE_LABELS,
   TERM_TIPS,
 } from "@/lib/labels";
@@ -58,7 +56,7 @@ function AlertContextChips({ data }: { data: Diagnose }) {
       {chips.map((c) => (
         <span
           key={c.text}
-          className={`rounded-full border px-2.5 py-1 text-xs font-medium ${toneClass[c.tone]}`}
+          className={`rounded-full border px-2.5 py-1 text-label font-medium ${toneClass[c.tone]}`}
         >
           {c.text}
         </span>
@@ -78,10 +76,10 @@ function Hero({ data }: { data: Diagnose }) {
               <h1 className="text-2xl font-bold tracking-tight text-ink">
                 {data.issue_name}
               </h1>
-              <span className="rounded border border-line px-1.5 py-px text-2xs text-ink-3">
+              <span className="rounded border border-line px-1.5 py-px text-label text-ink-3">
                 {data.market}
               </span>
-              <span className="text-sm tabular-nums text-ink-3">
+              <span className="text-body tabular-nums text-ink-3">
                 {data.issue_code}
               </span>
               <WatchButton code={data.issue_code} size="sm" />
@@ -89,15 +87,15 @@ function Hero({ data }: { data: Diagnose }) {
             <div className="mt-2 flex items-baseline gap-2.5">
               <span className="text-3xl font-bold tabular-nums text-ink md:text-num-hero">
                 {fmtNum(data.close)}
-                <span className="ml-1 text-lg font-medium text-ink-2">원</span>
+                <span className="ml-1 text-title-2 font-medium text-ink-2">원</span>
               </span>
               <span
-                className={`text-lg font-semibold tabular-nums ${changeColorClass(data.change_pct)}`}
+                className={`text-title-2 font-semibold tabular-nums ${changeColorClass(data.change_pct)}`}
               >
                 {fmtPct(data.change_pct)}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-label text-ink-3">
               <span className="rounded-full border border-warn-text/30 bg-warn-tint px-2 py-0.5 font-semibold text-ink">
                 {data.basis_badge}
               </span>
@@ -108,27 +106,28 @@ function Hero({ data }: { data: Diagnose }) {
 
         <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-line-soft bg-card-deep p-4">
-            <p className="text-xs text-ink-3">현재 공식 상태 (KRX 공표 기준)</p>
-            <p className="mt-1.5 text-xl font-bold text-ink">
+            <p className="text-label text-ink-3">현재 공식 상태 (KRX 공표 기준)</p>
+            {/* 단계 설명(STAGE_EXPLAIN)은 아래 사다리에 이미 나오므로 여기서는 뺀다.
+                같은 카드 안에서 같은 문장을 두 번 읽게 하지 않는다. */}
+            <p className="mt-1.5 text-title-2 font-bold text-ink">
               {STAGE_LABELS[data.stage]}
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
-              {STAGE_EXPLAIN[data.stage]}
             </p>
           </div>
           <div className="rounded-xl border border-line-soft bg-card-deep p-4">
-            <p className="flex items-center gap-1.5 text-xs text-ink-3">
+            <p className="flex items-center gap-1.5 text-label text-ink-3">
               {data.transition.horizon_days}영업일 내 투자경고 지정 전이 확률
               <InfoTip text={TERM_TIPS.transition} />
             </p>
             <div className="mt-1.5 flex items-center gap-2.5">
-              <span className="text-xl font-bold tabular-nums text-ink">
+              <span className="text-title-2 font-bold tabular-nums text-ink">
                 {fmtProb(data.transition.prob)}
               </span>
               <GradeBadge grade={data.transition.grade} />
             </div>
-            <p className="mt-1 text-xs text-ink-3">
-              {data.transition.grade_meaning}
+            {/* 한 줄 요약만 보이고, 정밀도·기저율 근거는 문장 끝 툴팁으로 접는다 */}
+            <p className="mt-1.5 text-body-sm text-ink-2">
+              {data.transition.grade_meaning}{" "}
+              <InfoTip text={data.transition.grade_detail} />
             </p>
           </div>
         </div>
@@ -139,7 +138,7 @@ function Hero({ data }: { data: Diagnose }) {
       </div>
 
       <div className="mt-5 border-t border-line-soft pt-4">
-        <p className="mb-2 text-xs text-ink-3">
+        <p className="mb-2 text-label text-ink-3">
           시장경보 단계에서 지금 어디쯤일까요?
         </p>
         <StageLadderCompact current={data.stage} />
@@ -158,28 +157,28 @@ function ProximityCard({ item }: { item: ProximityItem }) {
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-bold text-ink">{item.name_ko}</p>
+        <p className="text-body font-bold text-ink">{item.name_ko}</p>
         {met && (
-          <span className="animate-pulse rounded-full border border-danger-text/25 bg-danger-tint px-2 py-0.5 text-2xs font-bold text-ink">
+          <span className="animate-pulse rounded-full border border-danger-text/25 bg-danger-tint px-2 py-0.5 text-label font-bold text-ink">
             요건 충족
           </span>
         )}
       </div>
-      <p className="mt-1 text-xs tabular-nums text-ink-3">
+      <p className="mt-1 text-label tabular-nums text-ink-3">
         {item.window_days}일 수익률 {fmtPct(item.current_ret_pct)} / 임계값{" "}
         {fmtPct(item.threshold_pct)}
       </p>
       <div className="mt-3 flex items-center gap-2.5">
         <GaugeBar ratio={item.ratio} />
         <span
-          className={`w-12 shrink-0 text-right text-sm font-bold tabular-nums ${
+          className={`w-16 shrink-0 whitespace-nowrap text-right text-body font-bold tabular-nums ${
             met ? "text-danger-text" : "text-ink"
           }`}
         >
           {Math.round(clipped * 100)}%
         </span>
       </div>
-      <p className="mt-2.5 text-xs leading-relaxed text-ink-2">
+      <p className="mt-2.5 text-label leading-relaxed text-ink-2">
         {met ? (
           "이미 요건 수준에 도달했습니다."
         ) : item.feasible_in_one_day ? (
@@ -206,28 +205,6 @@ function ProximityCard({ item }: { item: ProximityItem }) {
   );
 }
 
-function ShapCard({ card }: { card: ShapCardData }) {
-  const up = card.delta_pp >= 0;
-  const color = up ? "text-up" : "text-down";
-  const border = up ? "border-danger-text/25" : "border-info-text/30";
-  return (
-    <div className={`rounded-xl border bg-card p-4 ${border}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-ink-3">{card.name_ko}</span>
-        <span className={`text-sm font-bold tabular-nums ${color}`}>
-          {fmtPp(card.delta_pp)}
-        </span>
-      </div>
-      <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
-        {card.sentence}
-      </p>
-      <p className="mt-2 text-2xs tabular-nums text-ink-3">
-        {card.feature} = {String(card.value)}
-      </p>
-    </div>
-  );
-}
-
 export function DiagnosisView({
   data,
   heroOnly = false,
@@ -241,9 +218,9 @@ export function DiagnosisView({
     <div className="space-y-6">
       <section>
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold text-ink">지정 요건 근접도</h2>
+          <h2 className="text-title-2 font-bold text-ink">지정 요건 근접도</h2>
           <InfoTip text={TERM_TIPS.proximity} />
-          <span className="text-xs text-ink-3">
+          <span className="text-label text-ink-3">
             규칙 엔진 — 시장감시규정 요건 대비 현재 위치
           </span>
         </div>
@@ -256,27 +233,22 @@ export function DiagnosisView({
 
       <section>
         <div className="flex items-baseline gap-2">
-          <h2 className="text-lg font-bold text-ink">왜 이런 확률인가요?</h2>
-          <span className="text-xs text-ink-3">
+          <h2 className="text-title-2 font-bold text-ink">왜 이런 확률인가요?</h2>
+          <span className="text-label text-ink-3">
             XGBoost + SHAP 기여도 상위 요인
           </span>
         </div>
-        {/* 막대(수치)와 카드(소비자 문장)를 함께 둔다 — 어느 한쪽만으로는
-            "왜 이 확률인지"가 설명되지 않는다. */}
+        {/* 수치(막대)와 소비자 문장을 한 항목 안에 묶었다 — 예전에는 같은 3요인을
+            막대로 한 번, 카드로 또 한 번 그려 같은 내용을 두 번 읽게 했다. */}
         <div className="mt-3">
           <ShapBars cards={data.shap_cards} />
-        </div>
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {data.shap_cards.map((card) => (
-            <ShapCard key={card.feature} card={card} />
-          ))}
         </div>
       </section>
 
       <section className="rounded-xl border border-line bg-card p-5">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-lg font-bold text-ink">최근 60일 종가</h2>
-          <span className="text-xs text-ink-3">전일 종가 기준</span>
+          <h2 className="text-title-2 font-bold text-ink">최근 60일 종가</h2>
+          <span className="text-label text-ink-3">전일 종가 기준</span>
         </div>
         <div className="mt-4">
           <PriceChart data={data.price_history} />

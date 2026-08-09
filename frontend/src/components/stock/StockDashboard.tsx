@@ -68,7 +68,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
             aria-selected={tab === t.id}
             aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
-            className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition-colors md:px-4 ${
+            className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-body font-semibold transition-colors md:px-4 ${
               tab === t.id
                 ? "bg-card text-ink shadow-card"
                 : "text-ink-3 hover:text-ink-2"

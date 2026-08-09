@@ -63,23 +63,23 @@ function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
   return (
     <div className="flex w-52 shrink-0 flex-col rounded-xl border border-line bg-card-deep p-4">
       <div className="flex items-baseline justify-between">
-        <span className="text-sm font-bold text-ink">D+{day.day}</span>
+        <span className="text-body font-bold text-ink">D+{day.day}</span>
         {inputPct !== undefined && (
-          <span className="text-xs tabular-nums text-ink-2">
+          <span className="text-label tabular-nums text-ink-2">
             {fmtPct(inputPct, 0)}
           </span>
         )}
       </div>
-      <p className="mt-1.5 text-lg font-bold tabular-nums text-ink">
+      <p className="mt-1.5 text-title-2 font-bold tabular-nums text-ink">
         {fmtNum(day.close)}
-        <span className="ml-0.5 text-xs font-medium text-ink-3">원</span>
+        <span className="ml-0.5 text-label font-medium text-ink-3">원</span>
       </p>
       {day.hits.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {day.hits.map((rule) => (
             <span
               key={rule}
-              className="rounded border border-line px-1.5 py-px text-3xs text-ink-2"
+              className="rounded border border-line px-1.5 py-px text-badge text-ink-2"
               title="이날 새로 충족된 지정예고 요건"
             >
               {ruleLabel(rule)} 요건 충족
@@ -92,14 +92,14 @@ function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
           {banners.map((b) => (
             <p
               key={b.text}
-              className={`rounded-lg px-2 py-1 text-xs font-bold ${b.cls}`}
+              className={`rounded-lg px-2 py-1 text-label font-bold ${b.cls}`}
             >
               {b.text}
             </p>
           ))}
         </div>
       ) : (
-        <p className="mt-2.5 text-xs text-ink-3">신규 조치 없음</p>
+        <p className="mt-2.5 text-label text-ink-3">신규 조치 없음</p>
       )}
     </div>
   );
@@ -118,24 +118,24 @@ function ResultView({
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-card p-5">
-          <p className="text-xs text-ink-3">신호등 변화 미리보기</p>
+          <p className="text-label text-ink-3">신호등 변화 미리보기</p>
           <div className="mt-3 flex items-center gap-5">
             <div className="flex flex-col items-center gap-1.5">
               <TrafficLight signal={diagnose.signal} size="sm" />
-              <span className="text-xs text-ink-2">
+              <span className="text-label text-ink-2">
                 현재 · {STAGE_LABELS[diagnose.stage]}
               </span>
             </div>
-            <span aria-hidden className="text-lg text-ink-3">
+            <span aria-hidden className="text-title-2 text-ink-3">
               →
             </span>
             <div className="flex flex-col items-center gap-1.5">
               <TrafficLight signal={result.signal_after} size="sm" />
-              <span className="text-xs font-semibold text-ink">
+              <span className="text-label font-semibold text-ink">
                 시나리오 후 · {STAGE_LABELS[result.stage_after]}
               </span>
             </div>
-            <span className="ml-auto text-xs text-ink-3">
+            <span className="ml-auto text-label text-ink-3">
               {SIGNAL_LABELS[diagnose.signal]} →{" "}
               {SIGNAL_LABELS[result.signal_after]}
             </span>
@@ -143,7 +143,7 @@ function ResultView({
         </div>
 
         <div className="rounded-xl border border-line bg-card p-5">
-          <p className="text-xs text-ink-3">
+          <p className="text-label text-ink-3">
             {diagnose.transition.horizon_days}영업일 내 지정 전이 확률 (근사
             재추론)
           </p>
@@ -152,7 +152,7 @@ function ResultView({
               {fmtProb(result.prob_after)}
             </span>
             <span
-              className={`rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${
+              className={`rounded-full border px-2 py-0.5 text-label font-bold tabular-nums ${
                 result.prob_delta >= 0
                   ? "border-danger-text/25 bg-danger-tint text-up"
                   : "border-info-text/30 bg-info-tint text-down"
@@ -160,7 +160,7 @@ function ResultView({
             >
               {fmtProbDelta(result.prob_delta)}
             </span>
-            <span className="text-xs text-ink-3">
+            <span className="text-label text-ink-3">
               현재 {fmtProb(diagnose.transition.prob)}
             </span>
           </div>
@@ -169,8 +169,8 @@ function ResultView({
 
       <div className="rounded-xl border border-line bg-card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-sm font-bold text-ink">가격 경로와 조치 발동 시점</p>
-          <p className="text-2xs text-ink-3">
+          <p className="text-body font-bold text-ink">가격 경로와 조치 발동 시점</p>
+          <p className="text-label text-ink-3">
             실제 종가 뒤에 시나리오를 이어 붙인 그림입니다
           </p>
         </div>
@@ -180,7 +180,7 @@ function ResultView({
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-bold text-ink">일자별 타임라인</p>
+        <p className="mb-2 text-body font-bold text-ink">일자별 타임라인</p>
         <div className="thin-scroll flex gap-3 overflow-x-auto pb-2">
           {result.days.map((day, i) => (
             <DayCard key={day.day} day={day} inputPct={scenario[i]} />
@@ -191,7 +191,7 @@ function ResultView({
       {result.assumptions.length > 0 && (
         <ul className="space-y-0.5">
           {result.assumptions.map((a) => (
-            <li key={a} className="text-2xs text-ink-3">
+            <li key={a} className="text-label text-ink-3">
               · 가정: {a}
             </li>
           ))}
@@ -249,10 +249,10 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
     <div className="space-y-5">
       <section className="rounded-xl border border-line bg-card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-title-2 font-bold text-ink">
             등락 시나리오를 그려보세요
           </h2>
-          <span className="text-xs text-ink-3">
+          <span className="text-label text-ink-3">
             변경 즉시 지정 요건 충족 여부가 재계산됩니다
           </span>
         </div>
@@ -267,7 +267,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
                 key={p.label}
                 type="button"
                 onClick={() => setScenario([...p.scenario])}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-full border px-3.5 py-1.5 text-body font-medium transition-colors ${
                   active
                     ? "border-signal-blue bg-info-tint text-ink"
                     : "border-line bg-card-deep text-ink-2 hover:border-info-text/30"
@@ -282,7 +282,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
         <div className="mt-5 space-y-3">
           {scenario.map((pct, i) => (
             <div key={i} className="flex items-center gap-4">
-              <span className="w-10 shrink-0 text-sm font-semibold text-ink-2">
+              <span className="w-10 shrink-0 text-body font-semibold text-ink-2">
                 D+{i + 1}
               </span>
               <input
@@ -296,7 +296,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
                 className="flex-1"
               />
               <span
-                className={`w-14 shrink-0 text-right text-sm font-bold tabular-nums ${
+                className={`w-14 shrink-0 text-right text-body font-bold tabular-nums ${
                   pct > 0 ? "text-up" : pct < 0 ? "text-down" : "text-ink-2"
                 }`}
               >
@@ -309,7 +309,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
                     setScenario((prev) => prev.filter((_, j) => j !== i))
                   }
                   aria-label={`${i + 1}일차 제거`}
-                  className="rounded-lg border border-line px-2 py-1 text-xs text-ink-3 transition-colors hover:text-ink"
+                  className="rounded-lg border border-line px-2 py-1 text-label text-ink-3 transition-colors hover:text-ink"
                 >
                   제거
                 </button>
@@ -322,7 +322,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
           <button
             type="button"
             onClick={() => setScenario((prev) => [...prev, 0])}
-            className="mt-4 rounded-lg border border-line bg-card-deep px-3.5 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink"
+            className="mt-4 rounded-lg border border-line bg-card-deep px-3.5 py-1.5 text-body font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink"
           >
             + 하루 추가 (최대 {MAX_DAYS}일)
           </button>

@@ -33,30 +33,30 @@ function PresetCards({ presets }: { presets: Preset[] }) {
           className="group flex flex-col rounded-xl border border-line bg-card p-5 text-left transition-colors hover:border-info-text/30 hover:bg-card-deep"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-base font-bold text-ink">{p.label}</span>
-            <span className="rounded-full border border-line bg-card-deep px-2 py-0.5 text-2xs tabular-nums text-ink-3">
+            <span className="text-title-3 font-bold text-ink">{p.label}</span>
+            <span className="rounded-full border border-line bg-card-deep px-2 py-0.5 text-label tabular-nums text-ink-3">
               {fmtDate(p.as_of)}
             </span>
           </div>
-          <p className="mt-1 text-sm text-ink-2">
+          <p className="mt-1 text-body text-ink-2">
             {p.issue_name && <span>{p.issue_name}</span>}
             <span
-              className={`text-xs tabular-nums text-ink-3 ${p.issue_name ? "ml-1.5" : ""}`}
+              className={`text-label tabular-nums text-ink-3 ${p.issue_name ? "ml-1.5" : ""}`}
             >
               종목코드 {p.issue_code}
             </span>
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-2">
+          <p className="mt-3 text-body leading-relaxed text-ink-2">
             {p.description}
           </p>
           {/* epilogue가 비어 있거나("평온" 프리셋) 값이 없는 형태("해제일: -")면 숨긴다.
               "그 후 —"만 덩그러니 남으면 정보가 빠진 것처럼 보인다. */}
           {hasEpilogue(p.epilogue) && (
-            <p className="mt-3 border-l-2 border-warn-text/30 pl-2.5 text-xs leading-relaxed text-ink-3">
+            <p className="mt-3 border-l-2 border-warn-text/30 pl-2.5 text-label leading-relaxed text-ink-3">
               그 후 — {p.epilogue}
             </p>
           )}
-          <span className="mt-4 text-xs font-semibold text-info-text opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="mt-4 text-label font-semibold text-info-text opacity-0 transition-opacity group-hover:opacity-100">
             이 시점으로 진단하기 →
           </span>
         </button>
@@ -93,7 +93,7 @@ export default function HomePage() {
           <h1 className="text-xl font-bold tracking-tight text-ink md:text-2xl">
             내 종목, 시장경보에 얼마나 가까울까?
           </h1>
-          <p className="mt-1.5 text-sm text-ink-2">
+          <p className="mt-1.5 text-body text-ink-2">
             거래소가 공표하기 전에, 지정 요건 근접도를 먼저 확인하세요. 모든
             진단은 전일 종가 기준입니다.
           </p>
@@ -103,8 +103,8 @@ export default function HomePage() {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold text-ink">내 종목</h2>
-          <span className="text-xs text-ink-3">
+          <h2 className="text-title-2 font-bold text-ink">내 종목</h2>
+          <span className="text-label text-ink-3">
             담아둔 종목의 경보 상태를 한눈에
           </span>
         </div>
@@ -113,9 +113,9 @@ export default function HomePage() {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-title-2 font-bold text-ink">
             상황별로 미리 보기
-            <span className="ml-2 text-xs font-normal text-ink-3">
+            <span className="ml-2 text-label font-normal text-ink-3">
               실제 있었던 세 가지 상황을 그 시점 그대로 재현했어요
             </span>
           </h2>
@@ -139,7 +139,7 @@ export default function HomePage() {
 
       <section className="space-y-4">
         <details className="group rounded-xl border border-line bg-card">
-          <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-sm font-semibold text-ink">
+          <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-body font-semibold text-ink">
             <span className="text-warn-text" aria-hidden>
               💡
             </span>
@@ -158,13 +158,13 @@ export default function HomePage() {
           href="/market"
           className="flex items-center justify-between rounded-xl border border-line bg-card px-5 py-3.5 transition-colors hover:bg-card-deep"
         >
-          <span className="text-sm font-semibold text-ink">
+          <span className="text-body font-semibold text-ink">
             시장 전체는 어떤 상황인가요?
-            <span className="ml-2 text-xs font-normal text-ink-3">
+            <span className="ml-2 text-label font-normal text-ink-3">
               오늘 신규 지정·예고와 과열 근접도 상위 20
             </span>
           </span>
-          <span className="text-sm font-semibold text-info-text">
+          <span className="text-body font-semibold text-info-text">
             시장 둘러보기 →
           </span>
         </Link>

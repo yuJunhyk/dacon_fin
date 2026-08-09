@@ -45,7 +45,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-body font-semibold transition-colors ${
         active ? "bg-card-deep text-ink" : "text-ink-3 hover:text-ink-2"
       }`}
     >
@@ -66,12 +66,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex w-full max-w-[1280px] items-center gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-3.5">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoGlyph />
-            <span className="whitespace-nowrap text-base font-bold tracking-tight md:text-[17px]">
+            <span className="whitespace-nowrap text-title-3 font-bold tracking-tight md:text-[17px]">
               테마주 과열 신호등
             </span>
           </Link>
           <span
-            className="hidden shrink-0 whitespace-nowrap rounded-full border border-warn-text/30 bg-warn-tint px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
+            className="hidden shrink-0 whitespace-nowrap rounded-full border border-warn-text/30 bg-warn-tint px-2.5 py-1 text-label font-semibold text-ink sm:inline"
             title="모든 진단은 전일 종가를 기준으로 계산됩니다"
           >
             전일 종가 기준
@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               />
             </div>
           ) : (
-            <span className="ml-auto hidden text-xs text-ink-3 md:block">
+            <span className="ml-auto hidden text-label text-ink-3 md:block">
               KRX 시장경보 지정 요건 근접도 진단
             </span>
           )}
@@ -103,10 +103,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <footer className="mt-8 border-t border-line-soft">
         <div className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-6">
-          <p className="text-xs leading-relaxed text-ink-2">{disclaimer}</p>
-          <p className="mt-2 text-xs text-ink-3">
-            데이터: KIND 투자유의안내 · 금융위원회 시세 오픈API · KRX
-            시장감시규정 — 전 화면 전일 종가 기준
+          {/* prose-ko로 폭을 눌러 한 줄이 100자를 넘지 않게 한다 */}
+          <p className="prose-ko text-body-sm text-ink-2">{disclaimer}</p>
+          <p className="mt-2 text-label text-ink-3">
+            데이터: KIND · 금융위원회 오픈API · KRX 시장감시규정
           </p>
         </div>
       </footer>

@@ -58,7 +58,10 @@ export interface Transition {
   prob: number; // 0~1
   grade: ProbGrade;
   horizon_days: number;
+  /** 화면에 보이는 한 줄 요약 */
   grade_meaning: string;
+  /** 툴팁으로 접어 두는 근거 수치(정밀도·기저율) */
+  grade_detail: string;
 }
 
 export interface ShapCardData {

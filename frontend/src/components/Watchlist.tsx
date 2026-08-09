@@ -56,10 +56,10 @@ function EmptyState() {
 
   return (
     <div className="rounded-xl border border-line bg-card px-6 py-10 text-center">
-      <p className="text-base font-bold text-ink">
+      <p className="text-title-3 font-bold text-ink">
         아직 담아둔 종목이 없어요
       </p>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-2">
+      <p className="mx-auto mt-2 max-w-md text-cell leading-relaxed text-ink-2">
         위 검색창에서 종목을 찾아 <strong className="text-ink">내 종목에 담기</strong>를
         누르면, 여기에서 여러 종목의 경보 상태를 한눈에 볼 수 있어요.
       </p>
@@ -67,11 +67,11 @@ function EmptyState() {
         type="button"
         onClick={addSamples}
         disabled={adding}
-        className="mt-5 rounded-xl bg-signal-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-info-text disabled:opacity-40"
+        className="mt-5 rounded-xl bg-signal-blue px-4 py-2.5 text-cell font-semibold text-white transition-colors hover:bg-info-text disabled:opacity-40"
       >
         {adding ? "담는 중…" : "어떤 화면인지 샘플로 보기"}
       </button>
-      <p className="mt-3 text-2xs text-ink-3">
+      <p className="mt-3 text-label text-ink-3">
         담은 종목은 이 브라우저에만 저장돼요. 서버로 보내지 않습니다.
       </p>
     </div>
@@ -96,11 +96,11 @@ function Row({ item }: { item: WatchItem }) {
             e.stopPropagation();
             go();
           }}
-          className="block max-w-full truncate text-left text-sm font-bold text-ink transition-colors group-hover/row:text-info-text"
+          className="block max-w-full truncate text-left text-cell font-bold text-ink transition-colors group-hover/row:text-info-text"
         >
           {item.issue_name}
         </button>
-        <span className="text-2xs text-ink-3">
+        <span className="text-label text-ink-3">
           {STAGE_LABELS[item.stage]} · {item.market} {item.issue_code}
         </span>
       </div>
@@ -109,22 +109,24 @@ function Row({ item }: { item: WatchItem }) {
         <div className="flex-1">
           <GaugeBar ratio={prox} size="sm" />
         </div>
-        <span className="w-11 shrink-0 text-right text-xs tabular-nums text-ink-2">
+        <span className="w-11 shrink-0 text-right text-label tabular-nums text-ink-2">
           {Math.round(Math.max(0, prox) * 100)}%
         </span>
       </div>
 
-      <GradeBadge grade={item.prob_grade} size="sm" />
+      <div className="w-[4rem] shrink-0">
+        <GradeBadge grade={item.prob_grade} size="sm" />
+      </div>
 
       <div className="w-24 shrink-0 text-right">
         {item.close !== null && (
-          <div className="text-sm font-semibold tabular-nums text-ink">
+          <div className="text-cell font-semibold tabular-nums text-ink">
             {fmtNum(item.close)}
           </div>
         )}
         {item.change_pct !== null && (
           <div
-            className={`text-2xs tabular-nums ${changeColorClass(item.change_pct)}`}
+            className={`text-label tabular-nums ${changeColorClass(item.change_pct)}`}
           >
             {fmtPct(item.change_pct)}
           </div>
@@ -138,7 +140,7 @@ function Row({ item }: { item: WatchItem }) {
           removeWatch(item.issue_code);
         }}
         aria-label={`${item.issue_name} 내 종목에서 빼기`}
-        className="shrink-0 rounded-lg px-2 py-1 text-xs text-ink-3 transition-colors hover:bg-card-deep hover:text-danger-text"
+        className="w-[2.75rem] shrink-0 rounded-lg py-1 text-label text-ink-3 transition-colors hover:bg-card-deep hover:text-danger-text"
       >
         빼기
       </button>
@@ -188,21 +190,23 @@ export function Watchlist() {
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-card">
-      <div className="border-b border-line-soft px-4 py-3">
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-sm font-bold text-ink">
-            담아둔 종목 {items.length}개
-          </span>
-          <span className="text-xs text-ink-3">
-            {risky > 0
-              ? `이 중 ${risky}개가 경보 이력·지정 상태예요 — 위험한 순서로 보여드려요`
-              : "지금은 모두 경보와 거리가 있어요"}
-          </span>
-        </div>
-        {/* 막대와 배지가 각각 무엇인지 밝혀 둔다 — 표 헤더 없이 읽히게 하려는 최소 설명 */}
-        <p className="mt-1 text-2xs text-ink-3">
-          막대 = 지정 요건 근접도 · 배지 = 10영업일 내 투자경고 지정 전이 등급
-        </p>
+      {/* 요약 한 줄 + 범례 한 줄이던 것을 한 줄로 합쳤다. 막대·배지가 무엇인지는
+          컬럼 라벨로 옮겨 문장을 없앤다. */}
+      <div className="flex flex-wrap items-baseline gap-x-2 border-b border-line-soft px-4 py-3">
+        <span className="text-title-3 font-semibold text-ink">
+          {risky > 0 ? `${risky}개가 경보 상태` : "모두 안정"}
+        </span>
+        <span className="text-label text-ink-3">
+          전체 {items.length}개 · 위험한 순서
+        </span>
+      </div>
+      <div className="hidden items-center gap-3 border-b border-line-soft px-4 py-1.5 text-label text-ink-3 sm:flex">
+        <span className="h-2.5 w-2.5 shrink-0" aria-hidden />
+        <span className="flex-1">종목</span>
+        <span className="w-40">요건 근접도</span>
+        <span className="w-[4rem]">전이 등급</span>
+        <span className="w-24 text-right">종가 · 등락</span>
+        <span className="w-[2.75rem]" aria-hidden />
       </div>
       <ul className="divide-y divide-line-soft">
         {sorted.map((item) => (
@@ -210,7 +214,7 @@ export function Watchlist() {
         ))}
       </ul>
       {missing.length > 0 && (
-        <p className="border-t border-line-soft px-4 py-2.5 text-2xs text-ink-3">
+        <p className="border-t border-line-soft px-4 py-2.5 text-label text-ink-3">
           조회할 수 없는 종목 {missing.length}개는 표시하지 않았어요 (상장폐지
           등으로 최신 시세가 없는 경우예요).
         </p>

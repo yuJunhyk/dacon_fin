@@ -111,14 +111,14 @@ export function SearchBox({
           onFocus={() => results !== null && setOpen(true)}
           placeholder={placeholder}
           aria-label="종목 검색"
-          className={`w-full bg-transparent text-ink placeholder:text-ink-3 focus:outline-none ${large ? "text-base" : "text-sm"}`}
+          className={`w-full bg-transparent text-ink placeholder:text-ink-3 focus:outline-none ${large ? "text-title-3" : "text-cell"}`}
         />
       </div>
 
       {open && results !== null && (
         <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-card-raise shadow-pop">
           {results.length === 0 ? (
-            <p className="px-4 py-3.5 text-sm text-ink-2">
+            <p className="px-4 py-3.5 text-cell text-ink-2">
               {failed
                 ? "검색에 실패했어요. 백엔드 연결을 확인해 주세요."
                 : "검색 결과가 없어요. 유가증권·코스닥 상장 주식만 진단할 수 있어요 (ETF·ELW 제외)."}
@@ -134,26 +134,26 @@ export function SearchBox({
                     className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left ${i === active ? "bg-card-deep" : ""}`}
                   >
                     <SignalDot signal={r.signal} />
-                    <span className="text-sm font-medium text-ink">
+                    <span className="text-cell font-medium text-ink">
                       {r.issue_name}
                     </span>
-                    <span className="text-xs tabular-nums text-ink-3">
+                    <span className="text-label tabular-nums text-ink-3">
                       {r.issue_code}
                     </span>
-                    <span className="rounded border border-line px-1.5 py-px text-3xs text-ink-3">
+                    <span className="rounded border border-line px-1.5 py-px text-badge text-ink-3">
                       {r.market}
                     </span>
-                    <span className="ml-auto text-xs text-ink-3">
+                    <span className="ml-auto text-label text-ink-3">
                       {STAGE_LABELS[r.stage]}
                     </span>
                     {r.close !== null && (
-                      <span className="w-20 text-right text-xs tabular-nums text-ink-2">
+                      <span className="w-20 text-right text-label tabular-nums text-ink-2">
                         {fmtNum(r.close)}
                       </span>
                     )}
                     {r.change_pct !== null && (
                       <span
-                        className={`w-14 text-right text-xs tabular-nums ${changeColorClass(r.change_pct)}`}
+                        className={`w-14 text-right text-label tabular-nums ${changeColorClass(r.change_pct)}`}
                       >
                         {fmtPct(r.change_pct)}
                       </span>

@@ -49,15 +49,42 @@
     "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", Roboto,
     Arial, sans-serif;
 
-  /* 타이포 스케일 — 임의값(text-[11px] 등) 대신 이 토큰을 쓴다 */
-  --text-3xs: 0.625rem; /* 10px — 배지·표 보조 */
-  --text-3xs--line-height: 1.4;
-  --text-2xs: 0.6875rem; /* 11px — 캡션 */
-  --text-2xs--line-height: 1.45;
+  /* 타이포 스케일.
+     토스 TDS 본문 토큰이 17px이고, 정부 표준(KRDS)도 "Pretendard는 광학적으로 작아
+     보이므로 17px을 기본"으로 규정한다 — 우리도 Pretendard를 쓰므로 그대로 따랐다.
+     줄간격은 전 구간 1.5(WCAG 1.4.12 텍스트 간격 기준).
+
+     크기가 곧 "읽어야 하는 글인지"를 뜻한다. 토스는 13px에 "안 읽어도 됨",
+     11px에 "아예 안 읽어도 됨"이라는 용도 라벨을 붙여 두는데, 같은 규율을 따른다.
+     17px로 올릴 수 없는 문장은 화면에서 빼야 할 문장이다. */
+  --text-body: 1.0625rem; /* 17px — 읽는 글(설명 문장) */
+  --text-body--line-height: 1.5;
+  --text-body-sm: 0.9375rem; /* 15px — 카드 안 보조 설명 */
+  --text-body-sm--line-height: 1.5;
+  --text-cell: 0.875rem; /* 14px — 표·목록 */
+  --text-cell--line-height: 1.5;
+  --text-label: 0.8125rem; /* 13px — 라벨·단어. 문장은 넣지 않는다 */
+  --text-label--line-height: 1.5;
+  --text-badge: 0.6875rem; /* 11px — 하한. 배지 전용 */
+  --text-badge--line-height: 1.5;
+
+  --text-title-1: 1.375rem; /* 22px — 섹션 제목 */
+  --text-title-1--line-height: 1.4;
+  --text-title-2: 1.25rem; /* 20px — 카드 제목 */
+  --text-title-2--line-height: 1.45;
+  --text-title-3: 1.0625rem; /* 17px — 소제목 */
+  --text-title-3--line-height: 1.5;
+
   --text-num-sm: 0.9375rem; /* 15px — 표 안 수치 */
   --text-num-lg: 1.5rem; /* 24px — 카드 대표 수치 */
   --text-num-hero: 2.5rem; /* 40px — 히어로 대표 수치 */
-  --text-num-hero--line-height: 1.05;
+  --text-num-hero--line-height: 1.15;
+
+  /* Tailwind 기본 스케일의 줄간격도 1.5로 맞춘다(기본값 1.33~1.43은 한국어에 좁다) */
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.5;
+  --text-lg--line-height: 1.5;
 
   --radius-card: 12px;
 
@@ -75,7 +102,19 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* 한국어는 어절 단위로 끊어야 읽힌다. 토스도 body에 전역으로 건다.
+     break-word는 keep-all 단독일 때 긴 URL·코드가 넘치는 것을 막는다. */
+  word-break: keep-all;
+  word-wrap: break-word;
+}
+
+/* 읽는 문단의 폭 제한. 17px 기준 한 줄 40자 안쪽으로 눌러 시선이 되돌아올 지점을 만든다.
+   지금은 면책·안내문이 컨테이너 전체 폭(1232px, 12px에서 한 줄 103자)을 그대로 쓴다. */
+.prose-ko {
+  max-width: 42rem;
 }
 
 /* 키보드 포커스 링 — 마우스 클릭에는 나타나지 않는다(:focus-visible).

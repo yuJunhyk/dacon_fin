@@ -18,7 +18,7 @@ export function GradeBadge({
 }) {
   const signal = GRADE_TO_SIGNAL[grade];
   const color = SIGNAL_COLORS[signal];
-  const pad = size === "md" ? "px-2.5 py-1 text-xs" : "px-2 py-0.5 text-2xs";
+  const pad = size === "md" ? "px-2.5 py-1 text-label" : "px-2 py-0.5 text-label";
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${pad}`}

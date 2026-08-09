@@ -29,23 +29,23 @@ function BeforeAfterCompare() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="rounded-xl border border-line bg-card p-4">
-        <p className="text-sm font-bold text-ink">
+        <p className="text-body font-bold text-ink">
           지금은 <span className="text-info-text">이렇게 거래할 수 있어요</span>
         </p>
-        <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
+        <ul className="mt-2.5 space-y-1.5 text-body leading-relaxed text-ink-2">
           <li>· 증거금 일부만으로 매수 주문 가능</li>
           <li>· 신용융자로도 매수 가능</li>
           <li>· 보유 주식을 담보(대용증권)로 활용 가능</li>
         </ul>
-        <p className="mt-2.5 text-2xs text-ink-3">
+        <p className="mt-2.5 text-label text-ink-3">
           ※ 일반 종목 기준. 증권사별 정책에 따라 다를 수 있어요.
         </p>
       </div>
       <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
-        <p className="text-sm font-bold text-ink">
+        <p className="text-body font-bold text-ink">
           투자경고로 지정되면 <span className="text-danger-text">이게 막혀요</span>
         </p>
-        <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
+        <ul className="mt-2.5 space-y-1.5 text-body leading-relaxed text-ink-2">
           {warning.restrictions_detail.map((r) => (
             <li key={r.name_ko}>
               · <span className="font-semibold text-ink">{r.name_ko}</span> —{" "}
@@ -65,10 +65,10 @@ function HistoricalStat() {
   const s = data.stats;
   return (
     <div className="rounded-xl border border-line bg-card-deep p-4">
-      <p className="text-sm font-bold text-ink">
+      <p className="text-body font-bold text-ink">
         과거 투자경고 지정 종목들은 그 후 어떻게 됐을까요?
       </p>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+      <p className="mt-1.5 text-body leading-relaxed text-ink-2">
         {s.period} 실제 지정 {s.count.toLocaleString()}건 기준, 지정 후
         10영업일 동안{" "}
         <strong className="text-ink">
@@ -77,7 +77,7 @@ function HistoricalStat() {
         했고 수익률 중앙값은{" "}
         <strong className="text-ink">{s.median_ret_pct}%</strong>였습니다.
       </p>
-      <p className="mt-1.5 text-2xs leading-relaxed text-ink-3">{s.note_ko}</p>
+      <p className="mt-1.5 text-label leading-relaxed text-ink-3">{s.note_ko}</p>
     </div>
   );
 }
@@ -128,17 +128,17 @@ function GuideContent({ guide }: { guide: Guide }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-baseline gap-2.5">
-        <h2 className="text-lg font-bold text-ink">
+        <h2 className="text-title-2 font-bold text-ink">
           「{guide.name_ko}」 단계에 적용되는 거래 제약
         </h2>
-        <span className="text-xs text-ink-3">
+        <span className="text-label text-ink-3">
           KRX 규정 원문 기반 — {STAGE_LABELS[guide.stage]}
         </span>
       </div>
 
       {guide.restrictions.length === 0 ? (
         <div className="space-y-4">
-          <p className="rounded-xl border border-line bg-card p-5 text-sm text-ink-2">
+          <p className="rounded-xl border border-line bg-card p-5 text-body text-ink-2">
             아직 이 단계에서는 거래 제약이 없어요. 하지만 투자경고로 지정되면
             아래처럼 달라집니다.
           </p>
@@ -149,12 +149,12 @@ function GuideContent({ guide }: { guide: Guide }) {
           {guide.restrictions.map((r, i) => (
             <div key={r.name_ko} className="rounded-xl border border-line bg-card p-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-danger-text/25 bg-danger-tint text-xs font-bold tabular-nums text-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-danger-text/25 bg-danger-tint text-label font-bold tabular-nums text-ink">
                   {i + 1}
                 </span>
-                <p className="text-sm font-bold text-ink">{r.name_ko}</p>
+                <p className="text-body font-bold text-ink">{r.name_ko}</p>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+              <p className="mt-2 text-body leading-relaxed text-ink-2">
                 {r.description_ko}
               </p>
             </div>
@@ -164,10 +164,10 @@ function GuideContent({ guide }: { guide: Guide }) {
 
       {guide.halt_trigger != null && (
         <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
-          <p className="text-sm font-bold text-ink">
+          <p className="text-body font-bold text-ink">
             {haltTriggerTitle(guide.halt_trigger)}
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+          <p className="mt-1.5 text-body leading-relaxed text-ink-2">
             {haltTriggerText(guide.halt_trigger)}
           </p>
         </div>
@@ -176,7 +176,7 @@ function GuideContent({ guide }: { guide: Guide }) {
       <HistoricalStat />
 
       {normalizeSources(guide.sources).length > 0 && (
-        <div className="text-xs text-ink-3">
+        <div className="text-label text-ink-3">
           <span className="font-semibold">근거: </span>
           {normalizeSources(guide.sources).map(({ label, url }, i) => (
             <span key={`${i}-${label}`}>
@@ -198,7 +198,7 @@ function GuideContent({ guide }: { guide: Guide }) {
         </div>
       )}
 
-      <p className="text-2xs leading-relaxed text-ink-3">{guide.disclaimer}</p>
+      {/* 면책 문구는 전 화면 푸터(AppShell)에 이미 있다. 한 화면에서 두 번 읽히지 않게 뺀다. */}
     </div>
   );
 }
@@ -260,8 +260,8 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
   return (
     <section className="rounded-xl border border-line bg-card p-5">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h3 className="text-base font-bold text-ink">제도가 궁금하면 물어보세요</h3>
-        <span className="text-xs text-ink-3">
+        <h3 className="text-title-3 font-bold text-ink">제도가 궁금하면 물어보세요</h3>
+        <span className="text-label text-ink-3">
           KRX 규정 원문을 근거로 답합니다 — 지어내지 않아요
         </span>
       </div>
@@ -271,7 +271,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
         className="mt-4 max-h-80 space-y-3 overflow-y-auto pr-1"
       >
         {messages.length === 0 && (
-          <p className="py-4 text-center text-sm text-ink-3">
+          <p className="py-4 text-center text-body text-ink-3">
             아래 추천 질문을 누르거나 직접 입력해 보세요.
           </p>
         )}
@@ -281,7 +281,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
             className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[75%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[75%] rounded-xl px-3.5 py-2.5 text-body leading-relaxed ${
                 m.role === "user"
                   ? "bg-info-tint text-ink"
                   : "border border-line bg-card-deep text-ink"
@@ -290,7 +290,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
               {/* 기본 경로는 항상 규칙 기반이다(백엔드가 grounded=false로 표시).
                   숨기지 않고 밝히는 편이 답변 근거를 분명히 한다. */}
               {m.role === "assistant" && m.grounded === false && (
-                <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-3xs font-semibold text-ink-3">
+                <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-badge font-semibold text-ink-3">
                   KRX 규정 원문 기반
                 </span>
               )}
@@ -300,7 +300,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
         ))}
         {sending && (
           <div className="flex justify-start">
-            <div className="rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink-3">
+            <div className="rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-body text-ink-3">
               답변 작성 중…
             </div>
           </div>
@@ -308,7 +308,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg border border-danger-text/25 bg-danger-tint px-3 py-2 text-xs text-ink-2">
+        <p className="mt-3 rounded-lg border border-danger-text/25 bg-danger-tint px-3 py-2 text-label text-ink-2">
           {error}
         </p>
       )}
@@ -320,7 +320,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
             type="button"
             onClick={() => send(q)}
             disabled={sending}
-            className="rounded-full border border-line bg-card-deep px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink disabled:opacity-50"
+            className="rounded-full border border-line bg-card-deep px-3 py-1.5 text-label font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink disabled:opacity-50"
           >
             {q}
           </button>
@@ -339,12 +339,12 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="예: 투자경고로 지정되면 내 주문에 어떤 제약이 생기나요?"
-          className="min-h-11 flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-info-text/30 focus:outline-none"
+          className="min-h-11 flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-body text-ink placeholder:text-ink-3 focus:border-info-text/30 focus:outline-none"
         />
         <button
           type="submit"
           disabled={sending || input.trim() === ""}
-          className="min-h-11 shrink-0 rounded-xl bg-signal-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-info-text disabled:opacity-40"
+          className="min-h-11 shrink-0 rounded-xl bg-signal-blue px-4 text-body font-semibold text-white transition-colors hover:bg-info-text disabled:opacity-40"
         >
           보내기
         </button>

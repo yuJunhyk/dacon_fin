@@ -39,15 +39,15 @@ function EventList({
   const dotClass = accent === "red" ? "bg-signal-red" : "bg-signal-yellow";
   return (
     <div className="rounded-xl border border-line bg-card p-4">
-      <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+      <h3 className="flex items-center gap-2 text-cell font-bold text-ink">
         <span aria-hidden className={`h-2 w-2 rounded-full ${dotClass}`} />
         {title}
-        <span className="text-xs font-normal tabular-nums text-ink-3">
+        <span className="text-label font-normal tabular-nums text-ink-3">
           {items.length}건
         </span>
       </h3>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-3">오늘 신규 지정이 없습니다.</p>
+        <p className="mt-3 text-cell text-ink-3">오늘 신규 지정이 없습니다.</p>
       ) : (
         /* 건수가 한쪽만 많으면(신규 지정 2건 vs 예고 21건) 좌우 높이가 크게 벌어진다 */
         <ul className="thin-scroll mt-2 max-h-[300px] divide-y divide-line-soft overflow-y-auto">
@@ -60,15 +60,15 @@ function EventList({
                 }
                 className="flex w-full items-center gap-2 py-2.5 text-left transition-colors hover:bg-card-deep"
               >
-                <span className="text-sm font-medium text-ink">
+                <span className="text-cell font-medium text-ink">
                   {ev.issue_name}
                 </span>
                 {ev.market && (
-                  <span className="rounded border border-line px-1.5 py-px text-3xs text-ink-3">
+                  <span className="rounded border border-line px-1.5 py-px text-badge text-ink-3">
                     {ev.market}
                   </span>
                 )}
-                <span className="ml-auto text-xs tabular-nums text-ink-3">
+                <span className="ml-auto text-label tabular-nums text-ink-3">
                   {fmtDate(ev.designated_date)}
                 </span>
               </button>
@@ -104,15 +104,15 @@ function BoardSection({ board }: { board: Board }) {
 
       <div className="overflow-hidden rounded-xl border border-line bg-card">
         <div className="flex items-baseline gap-2 border-b border-line-soft px-5 py-3.5">
-          <h3 className="text-sm font-bold text-ink">과열 근접도 상위 20</h3>
-          <span className="text-xs text-ink-3">
+          <h3 className="text-cell font-bold text-ink">과열 근접도 상위 20</h3>
+          <span className="text-label text-ink-3">
             행을 클릭하면 해당 종목 진단으로 이동합니다
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-cell">
             <thead>
-              <tr className="border-b border-line-soft text-xs text-ink-3">
+              <tr className="border-b border-line-soft text-label text-ink-3">
                 <th className="px-5 py-2.5 text-left font-medium">종목</th>
                 <th className="px-3 py-2.5 text-right font-medium">종가</th>
                 <th className="px-3 py-2.5 text-right font-medium">등락률</th>
@@ -143,10 +143,10 @@ function BoardSection({ board }: { board: Board }) {
                     >
                       {row.issue_name}
                     </button>
-                    <span className="ml-1.5 rounded border border-line px-1.5 py-px text-3xs text-ink-3">
+                    <span className="ml-1.5 rounded border border-line px-1.5 py-px text-badge text-ink-3">
                       {row.market}
                     </span>
-                    <span className="ml-1.5 text-xs tabular-nums text-ink-3">
+                    <span className="ml-1.5 text-label tabular-nums text-ink-3">
                       {row.issue_code}
                     </span>
                   </td>
@@ -163,13 +163,13 @@ function BoardSection({ board }: { board: Board }) {
                       <div className="w-24">
                         <GaugeBar ratio={row.prox_max} size="sm" />
                       </div>
-                      <span className="w-11 text-right text-xs tabular-nums text-ink-2">
+                      <span className="w-11 text-right text-label tabular-nums text-ink-2">
                         {Math.round(Math.max(0, row.prox_max) * 100)}%
                       </span>
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <span className="flex items-center gap-1.5 text-xs text-ink-2">
+                    <span className="flex items-center gap-1.5 text-label text-ink-2">
                       <SignalDot signal={row.signal} />
                       {SIGNAL_LABELS[row.signal]}
                     </span>
@@ -213,12 +213,12 @@ export function MarketBoard() {
           시장 둘러보기
         </h1>
         {board && (
-          <span className="text-xs tabular-nums text-ink-3">
+          <span className="text-label tabular-nums text-ink-3">
             {fmtDate(board.as_of)} 전일 종가 기준
           </span>
         )}
       </div>
-      <p className="text-sm text-ink-2">
+      <p className="text-cell text-ink-2">
         오늘 거래소가 새로 지정·예고한 종목과, 지정 요건에 가장 가까운 종목들을
         모았습니다.
       </p>

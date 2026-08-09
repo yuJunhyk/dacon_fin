@@ -18,7 +18,7 @@ export function WatchButton({
   const { codes, ready } = useWatchlist();
   const watched = codes.includes(code);
   const full = !watched && codes.length >= WATCHLIST_MAX;
-  const pad = size === "md" ? "px-3.5 py-2 text-sm" : "px-2.5 py-1.5 text-xs";
+  const pad = size === "md" ? "px-3.5 py-2 text-body" : "px-2.5 py-1.5 text-label";
 
   return (
     <button

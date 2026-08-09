@@ -23,7 +23,8 @@ import {
   STAGE_LABELS,
 } from "@/lib/labels";
 import { TrafficLight } from "@/components/TrafficLight";
-import { ErrorCard, Spinner } from "@/components/Feedback";
+import { ErrorCard, Skeleton } from "@/components/Feedback";
+import { ScenarioChart } from "@/components/ScenarioChart";
 
 const MAX_DAYS = 5;
 
@@ -160,6 +161,18 @@ function ResultView({
               현재 {fmtProb(diagnose.transition.prob)}
             </span>
           </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-line bg-card p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm font-bold text-ink">가격 경로와 조치 발동 시점</p>
+          <p className="text-2xs text-ink-3">
+            실제 종가 뒤에 시나리오를 이어 붙인 그림입니다
+          </p>
+        </div>
+        <div className="mt-3">
+          <ScenarioChart history={diagnose.price_history} days={result.days} />
         </div>
       </div>
 
@@ -316,7 +329,17 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
       {error ? (
         <ErrorCard message={error} />
       ) : result === null ? (
-        <Spinner label="시나리오를 계산하는 중…" />
+        <div
+          className="space-y-5"
+          role="status"
+          aria-label="시나리오를 계산하는 중"
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Skeleton className="h-[132px] rounded-xl" />
+            <Skeleton className="h-[132px] rounded-xl" />
+          </div>
+          <Skeleton className="h-[320px] rounded-xl" />
+        </div>
       ) : (
         // 재계산 중에는 이전 결과를 흐리게 유지 (레이아웃 점프 방지)
         <div className={loading ? "opacity-50 transition-opacity" : ""}>

@@ -46,10 +46,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <DisclaimerContext.Provider value={ctx}>
       <header className="sticky top-0 z-40 border-b border-line-soft bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-[1280px] items-center gap-4 px-6 py-3.5">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-3.5">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoGlyph />
-            <span className="text-[17px] font-bold tracking-tight">
+            <span className="whitespace-nowrap text-base font-bold tracking-tight md:text-[17px]">
               테마주 과열 신호등
             </span>
           </Link>
@@ -76,12 +76,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-8">
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-6 md:py-8">
         {children}
       </main>
 
       <footer className="mt-8 border-t border-line-soft">
-        <div className="mx-auto w-full max-w-[1280px] px-6 py-6">
+        <div className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-6">
           <p className="text-xs leading-relaxed text-ink-2">{disclaimer}</p>
           <p className="mt-2 text-xs text-ink-3">
             데이터: KIND 투자유의안내 · 금융위원회 시세 오픈API · KRX

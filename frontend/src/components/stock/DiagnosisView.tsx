@@ -68,9 +68,9 @@ function AlertContextChips({ data }: { data: Diagnose }) {
 
 function Hero({ data }: { data: Diagnose }) {
   return (
-    <section className="rounded-xl border border-line bg-card p-6">
+    <section className="rounded-xl border border-line bg-card p-4 md:p-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 md:gap-6">
           <TrafficLight signal={data.signal} size="lg" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -85,7 +85,7 @@ function Hero({ data }: { data: Diagnose }) {
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2.5">
-              <span className="text-num-hero font-bold tabular-nums text-ink">
+              <span className="text-3xl font-bold tabular-nums text-ink md:text-num-hero">
                 {fmtNum(data.close)}
                 <span className="ml-1 text-lg font-medium text-ink-2">원</span>
               </span>

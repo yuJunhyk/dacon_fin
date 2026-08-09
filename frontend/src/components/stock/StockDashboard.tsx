@@ -58,7 +58,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
       <div
         role="tablist"
         aria-label="대시보드 화면 전환"
-        className="flex w-fit gap-1 rounded-xl border border-line bg-card p-1"
+        className="thin-scroll flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-card p-1"
       >
         {TABS.map((t) => (
           <button
@@ -68,7 +68,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
             aria-selected={tab === t.id}
             aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition-colors md:px-4 ${
               tab === t.id
                 ? "bg-card-raise text-ink shadow-sm"
                 : "text-ink-3 hover:text-ink-2"

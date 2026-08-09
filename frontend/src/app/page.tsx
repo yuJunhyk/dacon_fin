@@ -256,7 +256,7 @@ export default function HomePage() {
     <div className="space-y-10">
       <section className="space-y-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">
+          <h1 className="text-xl font-bold tracking-tight text-ink md:text-2xl">
             내 종목, 시장경보에 얼마나 가까울까?
           </h1>
           <p className="mt-1.5 text-sm text-ink-2">

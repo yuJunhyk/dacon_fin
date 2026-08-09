@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <span
-            className="hidden rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
+            className="hidden shrink-0 whitespace-nowrap rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
             title="모든 진단은 전일 종가를 기준으로 계산됩니다"
           >
             전일 종가 기준

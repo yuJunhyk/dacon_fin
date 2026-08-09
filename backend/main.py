@@ -98,11 +98,29 @@ def get_row(issue_code: str, as_of: str) -> pd.Series:
         raise HTTPException(404, f"{as_of} 기준 {issue_code} 데이터가 없습니다")
 
 
+def rescale_to_actual(adj: list[float], actual_close) -> list[float]:
+    """수정주가 시계열을 as_of 당일 실제 종가에 맞춰 재정박한다.
+
+    adj_close는 데이터 마지막 날 종가에 정박해 과거를 소급 조정한 값이다. 그래서 과거
+    시점을 조회하면 그날 존재하지도 않았던 이후 권리변동 스케일이 나온다 — 900100은
+    2026-06-23 10:1 병합 탓에 4월 종가가 474원이 아니라 4,739원으로 표시됐다.
+    권리락 왜곡 제거라는 목적은 비율에서 나오므로, 전체에 상수를 곱해도 수익률·근접도·
+    모델 피처는 값이 그대로다. 표시되는 절대가만 그날 실제 가격으로 돌아온다.
+    """
+    if not adj:
+        return adj
+    last = adj[-1]
+    if pd.isna(last) or last <= 0 or pd.isna(actual_close) or float(actual_close) <= 0:
+        return adj  # 정박 기준이 없으면 원래 값을 그대로 둔다
+    factor = float(actual_close) / float(last)
+    return [c * factor for c in adj]
+
+
 def get_closes(issue_code: str, as_of: str) -> list[float]:
     part = WINDOWS[(WINDOWS["as_of"] == as_of) & (WINDOWS["issue_code"] == issue_code)]
-    return part[
-        "adj_close"
-    ].tolist()  # 규칙 판정·차트는 수정주가 기준 (권리락 왜곡 제거)
+    # 규칙 판정·차트는 수정주가 기준 (권리락 왜곡 제거) + as_of 당일 종가로 재정박
+    adj = part["adj_close"].tolist()
+    return rescale_to_actual(adj, get_row(issue_code, as_of)["close"])
 
 
 @app.get("/api/presets")
@@ -215,6 +233,9 @@ def diagnose(issue_code: str, as_of: str = "latest"):
     history = WINDOWS[
         (WINDOWS["as_of"] == key) & (WINDOWS["issue_code"] == issue_code)
     ].tail(60)
+    hist_closes = rescale_to_actual(
+        [float(r.adj_close) for r in history.itertuples()], row["close"]
+    )
     return {
         "issue_code": issue_code,
         "issue_name": row["issue_name"],
@@ -244,10 +265,11 @@ def diagnose(issue_code: str, as_of: str = "latest"):
         "price_history": [
             {
                 "date": r.date,
-                "close": float(r.adj_close),  # 차트는 수정주가
+                # 차트는 수정주가 — 단 as_of 당일 종가에 재정박해 히어로 표시가와 맞춘다
+                "close": hist_close,
                 "change_pct": None if pd.isna(r.ret_1d) else round(float(r.ret_1d), 2),
             }
-            for r in history.itertuples()
+            for r, hist_close in zip(history.itertuples(), hist_closes)
         ],
         "basis_badge": BASIS_BADGE,
         "disclaimer": DISCLAIMER,

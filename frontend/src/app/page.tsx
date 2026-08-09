@@ -30,6 +30,12 @@ function errMessage(e: unknown): string {
   return e instanceof ApiError ? e.message : BACKEND_DOWN_MESSAGE;
 }
 
+/** 후일담이 실제 내용을 담고 있는지 — 빈 문자열이나 "해제일: -"처럼 값이 비어 있는 형태는 제외 */
+function hasEpilogue(text: string | null | undefined): boolean {
+  if (!text || text.trim() === "") return false;
+  return !/[:：]\s*-\s*$/.test(text.trim());
+}
+
 function PresetCards({ presets }: { presets: Preset[] }) {
   const router = useRouter();
   return (
@@ -56,9 +62,13 @@ function PresetCards({ presets }: { presets: Preset[] }) {
           <p className="mt-3 text-sm leading-relaxed text-ink-2">
             {p.description}
           </p>
-          <p className="mt-3 border-l-2 border-signal-yellow/60 pl-2.5 text-xs leading-relaxed text-ink-3">
-            그 후 — {p.epilogue}
-          </p>
+          {/* epilogue가 비어 있거나("평온" 프리셋) 값이 없는 형태("해제일: -")면 숨긴다.
+              "그 후 —"만 덩그러니 남으면 정보가 빠진 것처럼 보인다. */}
+          {hasEpilogue(p.epilogue) && (
+            <p className="mt-3 border-l-2 border-signal-yellow/60 pl-2.5 text-xs leading-relaxed text-ink-3">
+              그 후 — {p.epilogue}
+            </p>
+          )}
           <span className="mt-4 text-xs font-semibold text-signal-blue opacity-0 transition-opacity group-hover:opacity-100">
             이 시점으로 진단하기 →
           </span>
@@ -93,7 +103,8 @@ function EventList({
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-ink-3">오늘 신규 지정이 없습니다.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-line-soft">
+        /* 건수가 한쪽만 많으면(신규 지정 2건 vs 예고 21건) 좌우 높이가 크게 벌어진다 */
+        <ul className="thin-scroll mt-2 max-h-[300px] divide-y divide-line-soft overflow-y-auto">
           {items.map((ev) => (
             <li key={`${ev.issue_code}-${ev.designated_date}`}>
               <button
@@ -127,7 +138,8 @@ function BoardSection({ board }: { board: Board }) {
     router.push(`/stock/${code}?as_of=${board.as_of}`);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* items-start가 없으면 2건짜리 카드가 21건짜리 옆 카드 높이로 늘어나 빈 공간이 생긴다 */}
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <EventList
           title="신규 투자경고 지정"
           accent="red"

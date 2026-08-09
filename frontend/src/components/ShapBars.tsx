@@ -52,7 +52,7 @@ export function ShapBars({ cards }: { cards: ShapCardData[] }) {
           return (
             <li key={c.feature} className="flex items-center gap-3">
               <span
-                className="w-[36%] shrink-0 truncate text-xs text-ink-2"
+                className="w-[30%] shrink-0 truncate text-xs text-ink-2 md:w-[24%]"
                 title={c.name_ko}
               >
                 {c.name_ko}

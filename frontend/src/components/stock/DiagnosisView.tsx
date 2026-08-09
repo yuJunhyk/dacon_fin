@@ -24,6 +24,7 @@ import { PriceChart } from "@/components/PriceChart";
 import { InfoTip } from "@/components/InfoTip";
 import { StageLadderCompact } from "@/components/StageLadder";
 import { ShapBars } from "@/components/ShapBars";
+import { WatchButton } from "@/components/WatchButton";
 
 function AlertContextChips({ data }: { data: Diagnose }) {
   const ctx = data.alert_context;
@@ -83,6 +84,7 @@ function Hero({ data }: { data: Diagnose }) {
               <span className="text-sm tabular-nums text-ink-3">
                 {data.issue_code}
               </span>
+              <WatchButton code={data.issue_code} size="sm" />
             </div>
             <div className="mt-2 flex items-baseline gap-2.5">
               <span className="text-3xl font-bold tabular-nums text-ink md:text-num-hero">

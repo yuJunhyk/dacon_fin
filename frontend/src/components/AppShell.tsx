@@ -37,6 +37,23 @@ function LogoGlyph() {
   );
 }
 
+/** 헤더 메뉴 — 현재 화면은 배경으로 표시한다 */
+function NavLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+        active ? "bg-card-deep text-ink" : "text-ink-3 hover:text-ink-2"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [disclaimer, setDisclaimer] = useState(DEFAULT_DISCLAIMER);
   const ctx = useMemo(() => ({ disclaimer, setDisclaimer }), [disclaimer]);
@@ -59,6 +76,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             전일 종가 기준
           </span>
+          <nav className="hidden shrink-0 items-center gap-1 sm:flex">
+            <NavLink href="/" label="내 종목" />
+            <NavLink href="/market" label="시장 둘러보기" />
+          </nav>
           {/* 진단 화면에서도 다른 종목을 바로 찾을 수 있어야 한다 —
               "내 종목을 내가 먼저 본다"가 이 서비스의 출발점이기 때문이다. */}
           {showHeaderSearch ? (

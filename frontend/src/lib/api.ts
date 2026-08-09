@@ -214,6 +214,27 @@ export interface ChatResponse {
   grounded: boolean;
 }
 
+// GET /api/watchlist?codes=A,B,C — 관심종목 일괄 조회(서버는 목록을 저장하지 않는다)
+export interface WatchItem {
+  issue_code: string;
+  issue_name: string;
+  market: string;
+  close: number | null;
+  change_pct: number | null;
+  signal: Signal;
+  stage: Stage;
+  prob_grade: ProbGrade;
+  prob: number;
+  prox_max: number | null;
+}
+
+export interface WatchlistResponse {
+  as_of: string;
+  items: WatchItem[];
+  /** 캐시에 없어 조회되지 않은 코드 (상장폐지·비대상 종목) */
+  missing: string[];
+}
+
 export const DEFAULT_DISCLAIMER =
   "본 서비스는 주가 하락을 예측하지 않습니다. 한국거래소 시장경보 제도상 지정 가능성과 그에 따른 거래 제약을 안내합니다. 투자 권유가 아닙니다.";
 
@@ -260,4 +281,8 @@ export const api = {
   search: (q: string) =>
     request<SearchResponse>(`/search?q=${encodeURIComponent(q)}`),
   stages: () => request<StagesResponse>("/stages"),
+  watchlist: (codes: string[]) =>
+    request<WatchlistResponse>(
+      `/watchlist?codes=${encodeURIComponent(codes.join(","))}`,
+    ),
 };

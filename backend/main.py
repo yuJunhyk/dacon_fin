@@ -70,6 +70,8 @@ SEARCH_POOL = (
     .dropna(subset=["issue_name"])
     .reset_index(drop=True)
 )
+# 관심종목 일괄 조회 상한 — 프론트의 저장 상한과 같은 값을 쓴다
+WATCHLIST_MAX = 20
 STATS_PATH = CACHE_DIR / "stats.json"
 STATS = (
     json.loads(STATS_PATH.read_text(encoding="utf-8")) if STATS_PATH.exists() else {}
@@ -154,6 +156,48 @@ def search(q: str = ""):
             }
             for r in hits.itertuples()
         ],
+    }
+
+
+@app.get("/api/watchlist")
+def watchlist(codes: str = ""):
+    """관심종목 일괄 조회 — 종목코드를 콤마로 이어 보내면 최신 스냅샷 요약을 한 번에 돌려준다.
+
+    관심종목 자체는 브라우저(localStorage)에만 있고 서버는 저장하지 않는다.
+    이 엔드포인트는 코드 목록을 받아 조회만 하며, 누가 무엇을 담았는지 기록하지 않는다.
+    """
+    wanted: list[str] = []
+    for raw in codes.split(","):
+        code = raw.strip()
+        if code and code not in wanted:
+            wanted.append(code)
+    wanted = wanted[:WATCHLIST_MAX]
+    if not wanted:
+        return {"as_of": LATEST, "items": [], "missing": []}
+
+    latest = SNAPSHOTS[SNAPSHOTS["as_of"] == LATEST]
+    by_code = {
+        r.issue_code: r for r in latest[latest["issue_code"].isin(wanted)].itertuples()
+    }
+    items = [
+        {
+            "issue_code": r.issue_code,
+            "issue_name": r.issue_name,
+            "market": r.market,
+            "close": None if pd.isna(r.close) else float(r.close),
+            "change_pct": None if pd.isna(r.ret_1d) else round(float(r.ret_1d), 2),
+            "signal": r.signal,
+            "stage": r.stage,
+            "prob_grade": r.grade,
+            "prob": round(float(r.prob), 4),
+            "prox_max": None if pd.isna(r.prox_max) else round(float(r.prox_max), 4),
+        }
+        for r in (by_code[c] for c in wanted if c in by_code)
+    ]
+    return {
+        "as_of": LATEST,
+        "items": items,
+        "missing": [c for c in wanted if c not in by_code],
     }
 
 

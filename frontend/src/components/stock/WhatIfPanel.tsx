@@ -75,7 +75,7 @@ function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
           {day.hits.map((rule) => (
             <span
               key={rule}
-              className="rounded border border-line px-1.5 py-px text-[10px] text-ink-2"
+              className="rounded border border-line px-1.5 py-px text-3xs text-ink-2"
               title="이날 새로 충족된 지정예고 요건"
             >
               {ruleLabel(rule)} 요건 충족
@@ -175,7 +175,7 @@ function ResultView({
       {result.assumptions.length > 0 && (
         <ul className="space-y-0.5">
           {result.assumptions.map((a) => (
-            <li key={a} className="text-[11px] text-ink-3">
+            <li key={a} className="text-2xs text-ink-3">
               · 가정: {a}
             </li>
           ))}

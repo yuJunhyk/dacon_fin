@@ -37,7 +37,7 @@ function PriceTooltip({ active, payload }: TooltipContentProps) {
   if (!point) return null;
   return (
     <div className="rounded-lg border border-line bg-card-raise px-3 py-2 shadow-lg">
-      <p className="text-[11px] text-ink-3">{fmtDate(point.date)}</p>
+      <p className="text-2xs text-ink-3">{fmtDate(point.date)}</p>
       <p className="mt-0.5 text-sm font-bold tabular-nums text-ink">
         {fmtNum(point.close)}원
       </p>

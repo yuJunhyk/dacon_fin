@@ -10,7 +10,9 @@
   --color-line-soft: #1a2440;
   --color-ink: #e6eaf2;
   --color-ink-2: #9aa7bf;
-  --color-ink-3: #64748b;
+  /* 보조 텍스트. 10~11px에 다수 쓰여 배경(#0b0f1a) 대비 4.5:1(WCAG AA)을 넘겨야 한다.
+     기존 #64748b는 3.99:1로 미달이라 상향했다 — 현재 4.9:1. */
+  --color-ink-3: #74829c;
   --color-signal-blue: #3b82f6;
   --color-signal-yellow: #facc15;
   --color-signal-red: #ef4444;
@@ -18,9 +20,22 @@
   --color-up: #ef4444;
   --color-down: #3b82f6;
 
+  /* Pretendard를 프로젝트가 직접 서빙한다(next/font/local, layout.tsx).
+     --font-pretendard가 없을 때만 시스템 폰트로 폴백. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
-    "Noto Sans KR", "Segoe UI", "Malgun Gothic", Roboto, Arial, sans-serif;
+    var(--font-pretendard), -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", Roboto,
+    Arial, sans-serif;
+
+  /* 타이포 스케일 — 임의값(text-[11px] 등) 대신 이 토큰을 쓴다 */
+  --text-3xs: 0.625rem; /* 10px — 배지·표 보조 */
+  --text-3xs--line-height: 1.4;
+  --text-2xs: 0.6875rem; /* 11px — 캡션 */
+  --text-2xs--line-height: 1.45;
+  --text-num-sm: 0.9375rem; /* 15px — 표 안 수치 */
+  --text-num-lg: 1.5rem; /* 24px — 카드 대표 수치 */
+  --text-num-hero: 2.5rem; /* 40px — 히어로 대표 수치 */
+  --text-num-hero--line-height: 1.05;
 
   --radius-card: 12px;
 }
@@ -34,6 +49,14 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* 키보드 포커스 링 — 마우스 클릭에는 나타나지 않는다(:focus-visible).
+   개별 컴포넌트가 outline-none으로 끄지 않는 한 전역으로 적용된다. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-signal-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* 슬라이더 (What-if) */

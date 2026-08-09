@@ -56,7 +56,7 @@ export function StageLadderCompact({ current }: { current: Stage }) {
               />
             </div>
             <span
-              className={`text-center text-[11px] leading-tight ${i === idx ? "font-bold text-ink" : "text-ink-3"}`}
+              className={`text-center text-2xs leading-tight ${i === idx ? "font-bold text-ink" : "text-ink-3"}`}
             >
               {STAGE_LABELS[s]}
             </span>
@@ -89,7 +89,7 @@ export function StageLadderFull() {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-black ${STEP_COLOR[s]}`}
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-2xs font-bold text-black ${STEP_COLOR[s]}`}
                 >
                   {i + 1}
                 </span>

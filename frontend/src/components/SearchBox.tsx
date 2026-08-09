@@ -9,7 +9,16 @@ import { api, type SearchResult } from "@/lib/api";
 import { fmtNum, fmtPct, changeColorClass, STAGE_LABELS } from "@/lib/labels";
 import { SignalDot } from "@/components/TrafficLight";
 
-export function SearchBox({ large = false }: { large?: boolean }) {
+export function SearchBox({
+  large = false,
+  className = "max-w-xl",
+  placeholder = "종목명 또는 종목코드 검색 — 예: 삼성전자, 005930",
+}: {
+  large?: boolean;
+  /** 컨테이너 폭 제어 (헤더 상주형은 좁게) */
+  className?: string;
+  placeholder?: string;
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchResult[] | null>(null);
@@ -82,7 +91,7 @@ export function SearchBox({ large = false }: { large?: boolean }) {
   };
 
   return (
-    <div ref={boxRef} className="relative w-full max-w-xl">
+    <div ref={boxRef} className={`relative w-full ${className}`}>
       <div
         className={`flex items-center gap-2.5 rounded-xl border border-line bg-card transition-colors focus-within:border-signal-blue/70 ${large ? "px-4 py-3.5" : "px-3 py-2"}`}
       >
@@ -100,7 +109,7 @@ export function SearchBox({ large = false }: { large?: boolean }) {
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={onKeyDown}
           onFocus={() => results !== null && setOpen(true)}
-          placeholder="종목명 또는 종목코드 검색 — 예: 삼성전자, 005930"
+          placeholder={placeholder}
           aria-label="종목 검색"
           className={`w-full bg-transparent text-ink placeholder:text-ink-3 focus:outline-none ${large ? "text-base" : "text-sm"}`}
         />
@@ -131,7 +140,7 @@ export function SearchBox({ large = false }: { large?: boolean }) {
                     <span className="text-xs tabular-nums text-ink-3">
                       {r.issue_code}
                     </span>
-                    <span className="rounded border border-line px-1.5 py-px text-[10px] text-ink-3">
+                    <span className="rounded border border-line px-1.5 py-px text-3xs text-ink-3">
                       {r.market}
                     </span>
                     <span className="ml-auto text-xs text-ink-3">

@@ -4,8 +4,10 @@
 // 진단 응답의 disclaimer를 푸터에 반영하기 위해 컨텍스트로 관리한다.
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
 import { DEFAULT_DISCLAIMER } from "@/lib/api";
+import { SearchBox } from "@/components/SearchBox";
 
 interface DisclaimerContextValue {
   disclaimer: string;
@@ -38,6 +40,8 @@ function LogoGlyph() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [disclaimer, setDisclaimer] = useState(DEFAULT_DISCLAIMER);
   const ctx = useMemo(() => ({ disclaimer, setDisclaimer }), [disclaimer]);
+  // 홈에는 대형 검색창이 이미 있으므로 헤더 검색은 그 외 화면에서만 띄운다.
+  const showHeaderSearch = usePathname() !== "/";
 
   return (
     <DisclaimerContext.Provider value={ctx}>
@@ -50,14 +54,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <span
-            className="rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2.5 py-1 text-xs font-semibold text-ink"
+            className="hidden rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
             title="모든 진단은 전일 종가를 기준으로 계산됩니다"
           >
             전일 종가 기준
           </span>
-          <span className="ml-auto hidden text-xs text-ink-3 md:block">
-            KRX 시장경보 지정 요건 근접도 진단
-          </span>
+          {/* 진단 화면에서도 다른 종목을 바로 찾을 수 있어야 한다 —
+              "내 종목을 내가 먼저 본다"가 이 서비스의 출발점이기 때문이다. */}
+          {showHeaderSearch ? (
+            <div className="ml-auto hidden w-full justify-end md:flex">
+              <SearchBox
+                className="max-w-[300px]"
+                placeholder="다른 종목 검색"
+              />
+            </div>
+          ) : (
+            <span className="ml-auto hidden text-xs text-ink-3 md:block">
+              KRX 시장경보 지정 요건 근접도 진단
+            </span>
+          )}
         </div>
       </header>
 

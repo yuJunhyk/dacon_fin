@@ -43,7 +43,7 @@ function PresetCards({ presets }: { presets: Preset[] }) {
         >
           <div className="flex items-start justify-between gap-2">
             <span className="text-base font-bold text-ink">{p.label}</span>
-            <span className="rounded-full border border-line bg-card-deep px-2 py-0.5 text-[11px] tabular-nums text-ink-3">
+            <span className="rounded-full border border-line bg-card-deep px-2 py-0.5 text-2xs tabular-nums text-ink-3">
               {fmtDate(p.as_of)}
             </span>
           </div>
@@ -105,7 +105,7 @@ function EventList({
                   {ev.issue_name}
                 </span>
                 {ev.market && (
-                  <span className="rounded border border-line px-1.5 py-px text-[10px] text-ink-3">
+                  <span className="rounded border border-line px-1.5 py-px text-3xs text-ink-3">
                     {ev.market}
                   </span>
                 )}
@@ -123,6 +123,8 @@ function EventList({
 
 function BoardSection({ board }: { board: Board }) {
   const router = useRouter();
+  const go = (code: string) =>
+    router.push(`/stock/${code}?as_of=${board.as_of}`);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -165,16 +167,23 @@ function BoardSection({ board }: { board: Board }) {
               {board.top_proximity.map((row) => (
                 <tr
                   key={row.issue_code}
-                  onClick={() =>
-                    router.push(`/stock/${row.issue_code}?as_of=${board.as_of}`)
-                  }
-                  className="cursor-pointer transition-colors hover:bg-card-raise"
+                  onClick={() => go(row.issue_code)}
+                  className="group/row cursor-pointer transition-colors hover:bg-card-raise"
                 >
+                  {/* 행 전체 클릭은 마우스 편의용이고, 키보드 진입 경로는 종목명 버튼이다.
+                      tr에 role="button"을 씌우면 표 시맨틱이 깨지므로 쓰지 않는다. */}
                   <td className="px-5 py-3">
-                    <span className="font-medium text-ink">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        go(row.issue_code);
+                      }}
+                      className="font-medium text-ink transition-colors group-hover/row:text-signal-blue"
+                    >
                       {row.issue_name}
-                    </span>
-                    <span className="ml-1.5 rounded border border-line px-1.5 py-px text-[10px] text-ink-3">
+                    </button>
+                    <span className="ml-1.5 rounded border border-line px-1.5 py-px text-3xs text-ink-3">
                       {row.market}
                     </span>
                     <span className="ml-1.5 text-xs tabular-nums text-ink-3">

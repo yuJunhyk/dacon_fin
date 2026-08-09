@@ -76,7 +76,7 @@ function Hero({ data }: { data: Diagnose }) {
               <h1 className="text-2xl font-bold tracking-tight text-ink">
                 {data.issue_name}
               </h1>
-              <span className="rounded border border-line px-1.5 py-px text-[11px] text-ink-3">
+              <span className="rounded border border-line px-1.5 py-px text-2xs text-ink-3">
                 {data.market}
               </span>
               <span className="text-sm tabular-nums text-ink-3">
@@ -84,12 +84,12 @@ function Hero({ data }: { data: Diagnose }) {
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2.5">
-              <span className="text-[40px] font-bold leading-none text-ink">
+              <span className="text-num-hero font-bold tabular-nums text-ink">
                 {fmtNum(data.close)}
                 <span className="ml-1 text-lg font-medium text-ink-2">원</span>
               </span>
               <span
-                className={`text-lg font-semibold ${changeColorClass(data.change_pct)}`}
+                className={`text-lg font-semibold tabular-nums ${changeColorClass(data.change_pct)}`}
               >
                 {fmtPct(data.change_pct)}
               </span>
@@ -119,7 +119,7 @@ function Hero({ data }: { data: Diagnose }) {
               <InfoTip text={TERM_TIPS.transition} />
             </p>
             <div className="mt-1.5 flex items-center gap-2.5">
-              <span className="text-xl font-bold text-ink">
+              <span className="text-xl font-bold tabular-nums text-ink">
                 {fmtProb(data.transition.prob)}
               </span>
               <GradeBadge grade={data.transition.grade} />
@@ -157,7 +157,7 @@ function ProximityCard({ item }: { item: ProximityItem }) {
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-bold text-ink">{item.name_ko}</p>
         {met && (
-          <span className="animate-pulse rounded-full border border-signal-red/60 bg-signal-red/15 px-2 py-0.5 text-[11px] font-bold text-ink">
+          <span className="animate-pulse rounded-full border border-signal-red/60 bg-signal-red/15 px-2 py-0.5 text-2xs font-bold text-ink">
             요건 충족
           </span>
         )}
@@ -218,7 +218,7 @@ function ShapCard({ card }: { card: ShapCardData }) {
       <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
         {card.sentence}
       </p>
-      <p className="mt-2 text-[11px] tabular-nums text-ink-3">
+      <p className="mt-2 text-2xs tabular-nums text-ink-3">
         {card.feature} = {String(card.value)}
       </p>
     </div>

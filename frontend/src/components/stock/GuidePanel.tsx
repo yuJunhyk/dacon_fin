@@ -37,7 +37,7 @@ function BeforeAfterCompare() {
           <li>· 신용융자로도 매수 가능</li>
           <li>· 보유 주식을 담보(대용증권)로 활용 가능</li>
         </ul>
-        <p className="mt-2.5 text-[11px] text-ink-3">
+        <p className="mt-2.5 text-2xs text-ink-3">
           ※ 일반 종목 기준. 증권사별 정책에 따라 다를 수 있어요.
         </p>
       </div>
@@ -77,7 +77,7 @@ function HistoricalStat() {
         했고 수익률 중앙값은{" "}
         <strong className="text-ink">{s.median_ret_pct}%</strong>였습니다.
       </p>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-ink-3">{s.note_ko}</p>
+      <p className="mt-1.5 text-2xs leading-relaxed text-ink-3">{s.note_ko}</p>
     </div>
   );
 }
@@ -198,7 +198,7 @@ function GuideContent({ guide }: { guide: Guide }) {
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-ink-3">{guide.disclaimer}</p>
+      <p className="text-2xs leading-relaxed text-ink-3">{guide.disclaimer}</p>
     </div>
   );
 }
@@ -288,7 +288,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
               }`}
             >
               {m.role === "assistant" && m.grounded === false && (
-                <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-[10px] font-semibold text-ink-3">
+                <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-3xs font-semibold text-ink-3">
                   규칙 기반 답변
                 </span>
               )}

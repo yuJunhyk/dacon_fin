@@ -24,7 +24,14 @@ const THEME_INIT = `try{var t=localStorage.getItem('dacon_fin.theme.v1');if(t===
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`h-full antialiased ${pretendard.variable}`}>
+    // 아래 인라인 스크립트가 hydration 전에 data-theme을 붙이므로, 서버 HTML과
+    // 클라이언트 DOM의 <html> 속성이 달라진다. 문서 권장대로 이 요소에서만 경고를 끈다
+    // (suppressHydrationWarning은 한 단계 깊이에만 적용되어 자식 트리에는 영향이 없다).
+    <html
+      lang="ko"
+      suppressHydrationWarning
+      className={`h-full antialiased ${pretendard.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

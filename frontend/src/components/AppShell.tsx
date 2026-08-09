@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
 import { DEFAULT_DISCLAIMER } from "@/lib/api";
 import { SearchBox } from "@/components/SearchBox";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface DisclaimerContextValue {
   disclaimer: string;
@@ -83,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* 진단 화면에서도 다른 종목을 바로 찾을 수 있어야 한다 —
               "내 종목을 내가 먼저 본다"가 이 서비스의 출발점이기 때문이다. */}
           {showHeaderSearch ? (
-            <div className="ml-auto hidden w-full justify-end md:flex">
+            <div className="ml-auto hidden min-w-0 flex-1 justify-end md:flex">
               <SearchBox
                 className="max-w-[300px]"
                 placeholder="다른 종목 검색"
@@ -94,6 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               KRX 시장경보 지정 요건 근접도 진단
             </span>
           )}
+          <ThemeToggle />
         </div>
       </header>
 

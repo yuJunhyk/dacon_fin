@@ -15,25 +15,29 @@ export const GRADE_LABELS: Record<ProbGrade, string> = {
   high: "높음",
 };
 
-/** 면(fill)용 원색 — 램프·게이지 채움·점·차트 선. globals.css의 --color-signal-* 와 같은 값. */
+// 색은 hex가 아니라 CSS 변수로 참조한다. 인라인 style·recharts 모두 var()를 해석하므로,
+// 테마가 바뀌면 globals.css의 토큰 재정의만으로 전부 따라온다.
+// hex를 여기 적어두면 다크 전환 때 이 파일만 옛 색으로 남는다(실제로 겪은 사고다).
+
+/** 면(fill)용 원색 — 램프·게이지 채움·점·차트 선 */
 export const SIGNAL_COLORS: Record<Signal, string> = {
-  blue: "#3182f6",
-  yellow: "#fe9800", // 노랑(#facc15)은 흰 배경 대비 1.53:1이라 앰버로 옮겼다
-  red: "#f04452",
+  blue: "var(--color-signal-blue)",
+  yellow: "var(--color-signal-yellow)", // 노랑은 흰 배경 대비 1.53:1이라 앰버로 옮겼다
+  red: "var(--color-signal-red)",
 };
 
-/** 텍스트용 진한 단계 — 흰 배경에서 AA(4.5:1)를 넘겨야 하는 글자에 쓴다. */
+/** 텍스트용 — 배경 대비 AA(4.5:1)를 넘겨야 하는 글자에 쓴다 */
 export const SIGNAL_TEXT_COLORS: Record<Signal, string> = {
-  blue: "#1b64da",
-  yellow: "#b86200",
-  red: "#d22030",
+  blue: "var(--color-info-text)",
+  yellow: "var(--color-warn-text)",
+  red: "var(--color-danger-text)",
 };
 
-/** 틴트 배경 — 원색 16%를 흰 배경에 합성한 고정색. 알파 중첩을 대신한다. */
+/** 틴트 배경 — 알파 중첩 대신 쓰는 고정색 */
 export const SIGNAL_TINTS: Record<Signal, string> = {
-  blue: "#deebfe",
-  yellow: "#fff3e0",
-  red: "#fde1df",
+  blue: "var(--color-info-tint)",
+  yellow: "var(--color-warn-tint)",
+  red: "var(--color-danger-tint)",
 };
 
 export const SIGNAL_LABELS: Record<Signal, string> = {

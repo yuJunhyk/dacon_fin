@@ -6,10 +6,15 @@ import { SIGNAL_COLORS, SIGNAL_LABELS } from "@/lib/labels";
 
 const LAMP_ORDER: Signal[] = ["red", "yellow", "blue"]; // 실제 신호등 배치(적색 상단)
 
-/** 꺼진 램프: 해당 신호색을 흰색에 아주 옅게 섞는다.
- *  hex를 따로 적어두면 SIGNAL_COLORS를 바꿀 때 여기만 옛 색으로 남는다. */
+/** 꺼진 램프: 해당 신호색을 케이스 배경에 아주 옅게 섞는다.
+ *  섞는 대상이 토큰이라 라이트/다크 어느 쪽에서도 "꺼진 느낌"이 유지된다. */
 function dimFill(signal: Signal): string {
-  return `color-mix(in oklab, ${SIGNAL_COLORS[signal]} 14%, #ffffff)`;
+  return `color-mix(in oklab, ${SIGNAL_COLORS[signal]} 16%, var(--color-card-deep))`;
+}
+
+/** 색에 투명도를 입힌다. CSS 변수에는 hex 알파 접미사(#rrggbbAA)를 붙일 수 없다. */
+function alpha(color: string, pct: number): string {
+  return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 }
 
 interface TrafficLightProps {
@@ -45,8 +50,8 @@ export function TrafficLight({ signal, size = "lg" }: TrafficLightProps) {
               // 흰 배경에서는 발광으로 켜짐을 표현할 수 없다.
               // 활성은 색 링 + 옅은 그림자로 띄우고, 비활성은 안쪽 테두리로 눌러 둔다.
               boxShadow: active
-                ? `0 0 0 ${Math.max(2, lampPx * 0.07)}px ${color}33, 0 2px 6px rgba(0,27,55,0.16)`
-                : "inset 0 0 0 1px rgba(0,27,55,0.07)",
+                ? `0 0 0 ${Math.max(2, lampPx * 0.07)}px ${alpha(color, 22)}`
+                : `inset 0 0 0 1px ${alpha("var(--color-ink-3)", 18)}`,
             }}
           />
         );
@@ -63,7 +68,7 @@ export function SignalDot({ signal }: { signal: Signal }) {
       role="img"
       aria-label={`신호: ${SIGNAL_LABELS[signal]}`}
       className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-      style={{ background: color, boxShadow: `0 0 0 3px ${color}26` }}
+      style={{ background: color, boxShadow: `0 0 0 3px ${alpha(color, 16)}` }}
     />
   );
 }

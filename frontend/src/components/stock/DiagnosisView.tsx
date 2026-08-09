@@ -116,7 +116,11 @@ function Hero({ data }: { data: Diagnose }) {
           <div className="rounded-xl border border-line-soft bg-card-deep p-4">
             <p className="flex items-center gap-1.5 text-label text-ink-3">
               {data.transition.horizon_days}영업일 내 투자경고 지정 전이 확률
-              <InfoTip text={TERM_TIPS.transition} />
+              {/* 지표 설명과 등급 근거를 한 툴팁에 모은다 — ?가 두 개면 어수선하고,
+                  문장 끝에 붙인 ?는 줄바꿈에서 혼자 떨어진다. */}
+              <InfoTip
+                text={`${TERM_TIPS.transition} ${data.transition.grade_detail}`}
+              />
             </p>
             <div className="mt-1.5 flex items-center gap-2.5">
               <span className="text-title-2 font-bold tabular-nums text-ink">
@@ -124,10 +128,9 @@ function Hero({ data }: { data: Diagnose }) {
               </span>
               <GradeBadge grade={data.transition.grade} />
             </div>
-            {/* 한 줄 요약만 보이고, 정밀도·기저율 근거는 문장 끝 툴팁으로 접는다 */}
+            {/* 한 줄 요약만 보인다. 정밀도·기저율 근거는 위 툴팁에 있다. */}
             <p className="mt-1.5 text-body-sm text-ink-2">
-              {data.transition.grade_meaning}{" "}
-              <InfoTip text={data.transition.grade_detail} />
+              {data.transition.grade_meaning}
             </p>
           </div>
         </div>

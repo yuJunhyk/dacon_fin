@@ -18,9 +18,16 @@ export const metadata: Metadata = {
     "한국거래소 시장경보 지정 요건 근접도 진단과 거래 제약 안내 — 전일 종가 기준",
 };
 
+// 저장된 테마를 첫 페인트 전에 적용한다. 이게 없으면 라이트로 한 번 그려진 뒤
+// 다크로 바뀌어 화면이 번쩍인다. lib/theme.ts와 같은 키를 쓴다.
+const THEME_INIT = `try{var t=localStorage.getItem('dacon_fin.theme.v1');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`h-full antialiased ${pretendard.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-bg text-ink">
         <AppShell>{children}</AppShell>
       </body>

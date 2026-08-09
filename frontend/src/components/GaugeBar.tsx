@@ -38,8 +38,11 @@ export function GaugeBar({ ratio, size = "md" }: GaugeBarProps) {
         style={{
           width: `${fillPct}%`,
           background: color,
-          // 요건 충족(100% 초과)은 흰 배경에서 통하지 않는 발광 대신 끝단 강조로 알린다
-          boxShadow: over ? `inset -2px 0 0 0 rgba(0,27,55,0.25)` : undefined,
+          // 요건 충족(100% 초과)은 발광 대신 끝단 강조로 알린다.
+          // 고정 rgba를 쓰면 다크에서 사라지므로 텍스트 색을 섞어 쓴다.
+          boxShadow: over
+            ? "inset -3px 0 0 0 color-mix(in srgb, var(--color-ink) 30%, transparent)"
+            : undefined,
         }}
       />
     </div>

@@ -94,7 +94,94 @@
   --shadow-pop: 0 8px 16px rgba(0, 27, 55, 0.1), 0 4px 8px rgba(2, 32, 71, 0.05);
 }
 
+/* 다크 테마.
+   기본은 OS 설정을 따르고, 사용자가 헤더에서 고른 값(data-theme)이 있으면 그쪽이 이긴다.
+   토큰 값만 갈아끼우면 색 유틸 413건이 전부 따라온다(Tailwind v4가 var()로 컴파일).
+
+   라이트에서 정한 틴트(#fde1df 등)를 다크에 그대로 쓰면 눈이 부시다.
+   그래서 다크 틴트는 원색을 카드 배경에 섞어 어둡게 만들고, 텍스트는 밝은 단계를 쓴다. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #16181d;
+    --color-bg-subtle: #1a1d23;
+    --color-card: #1e2128;
+    --color-card-deep: #262a33;
+    --color-card-raise: #2b303a;
+    --color-line: #363c47;
+    --color-line-soft: #2a2f38;
+
+    --color-ink: #f2f4f6;
+    --color-ink-2: #b0b8c1;
+    --color-ink-3: #8b95a1;
+
+    /* 면(fill)은 어두운 배경에서 한 단계 밝게 잡는다 */
+    --color-signal-blue: #4593fc;
+    --color-signal-yellow: #ffa927;
+    --color-signal-red: #f66570;
+
+    /* 텍스트는 밝은 단계 (다크에서는 진한 색이 오히려 안 읽힌다) */
+    --color-danger-text: #fb8890;
+    --color-warn-text: #ffbd51;
+    --color-info-text: #64a8ff;
+
+    --color-danger-tint: color-mix(in oklab, #f66570 20%, #1e2128);
+    --color-warn-tint: color-mix(in oklab, #ffa927 18%, #1e2128);
+    --color-info-tint: color-mix(in oklab, #4593fc 20%, #1e2128);
+
+    --color-up: #fb8890;
+    --color-down: #64a8ff;
+
+    /* 어두운 배경에서는 그림자가 보이지 않는다 — 테두리로 표면을 구분한다 */
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* 토글로 다크를 고정한 경우 — 위 미디어쿼리와 같은 값 */
+[data-theme="dark"] {
+  --color-bg: #16181d;
+  --color-bg-subtle: #1a1d23;
+  --color-card: #1e2128;
+  --color-card-deep: #262a33;
+  --color-card-raise: #2b303a;
+  --color-line: #363c47;
+  --color-line-soft: #2a2f38;
+
+  --color-ink: #f2f4f6;
+  --color-ink-2: #b0b8c1;
+  --color-ink-3: #8b95a1;
+
+  --color-signal-blue: #4593fc;
+  --color-signal-yellow: #ffa927;
+  --color-signal-red: #f66570;
+
+  --color-danger-text: #fb8890;
+  --color-warn-text: #ffbd51;
+  --color-info-text: #64a8ff;
+
+  --color-danger-tint: color-mix(in oklab, #f66570 20%, #1e2128);
+  --color-warn-tint: color-mix(in oklab, #ffa927 18%, #1e2128);
+  --color-info-tint: color-mix(in oklab, #4593fc 20%, #1e2128);
+
+  --color-up: #fb8890;
+  --color-down: #64a8ff;
+
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
 html {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
   color-scheme: light;
 }
 

@@ -93,7 +93,7 @@ export function SearchBox({
   return (
     <div ref={boxRef} className={`relative w-full ${className}`}>
       <div
-        className={`flex items-center gap-2.5 rounded-xl border border-line bg-card transition-colors focus-within:border-signal-blue/70 ${large ? "px-4 py-3.5" : "px-3 py-2"}`}
+        className={`flex items-center gap-2.5 rounded-xl border border-line bg-card transition-colors focus-within:border-info-text/30 ${large ? "px-4 py-3.5" : "px-3 py-2"}`}
       >
         <svg
           aria-hidden
@@ -116,7 +116,7 @@ export function SearchBox({
       </div>
 
       {open && results !== null && (
-        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-card-raise shadow-xl shadow-black/40">
+        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-card-raise shadow-pop">
           {results.length === 0 ? (
             <p className="px-4 py-3.5 text-sm text-ink-2">
               {failed

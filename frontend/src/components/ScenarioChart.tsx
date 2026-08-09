@@ -22,7 +22,7 @@ import { fmtNum } from "@/lib/labels";
 const ACTUAL = "var(--color-signal-blue)";
 const PROJECTED = "var(--color-signal-yellow)";
 const TRIGGER = "var(--color-signal-red)";
-const GRID = "var(--color-line-soft)";
+const GRID = "var(--color-line)";
 const TICK = "var(--color-ink-3)";
 const SURFACE = "var(--color-card)";
 
@@ -187,7 +187,7 @@ export function ScenarioChart({
               stroke={ACTUAL}
               strokeWidth={2}
               fill={ACTUAL}
-              fillOpacity={0.08}
+              fillOpacity={0.14}
               dot={false}
               connectNulls={false}
               isAnimationActive={false}

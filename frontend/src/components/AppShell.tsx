@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <DisclaimerContext.Provider value={ctx}>
-      <header className="sticky top-0 z-40 border-b border-line-soft bg-bg/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-[1280px] items-center gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-3.5">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoGlyph />
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <span
-            className="hidden shrink-0 whitespace-nowrap rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
+            className="hidden shrink-0 whitespace-nowrap rounded-full border border-warn-text/30 bg-warn-tint px-2.5 py-1 text-xs font-semibold text-ink sm:inline"
             title="모든 진단은 전일 종가를 기준으로 계산됩니다"
           >
             전일 종가 기준

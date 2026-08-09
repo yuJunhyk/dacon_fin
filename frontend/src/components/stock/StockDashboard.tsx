@@ -58,7 +58,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
       <div
         role="tablist"
         aria-label="대시보드 화면 전환"
-        className="thin-scroll flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-card p-1"
+        className="thin-scroll flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-card-deep p-1"
       >
         {TABS.map((t) => (
           <button
@@ -70,7 +70,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
             onClick={() => setTab(t.id)}
             className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition-colors md:px-4 ${
               tab === t.id
-                ? "bg-card-raise text-ink shadow-sm"
+                ? "bg-card text-ink shadow-card"
                 : "text-ink-3 hover:text-ink-2"
             }`}
           >

@@ -20,7 +20,7 @@ import { changeColorClass, fmtDate, fmtNum, fmtPct } from "@/lib/labels";
 // 팔레트를 바꿀 때 차트만 옛 색으로 남는다(실제로 --color-ink-3 상향 때 발생).
 // SVG presentation attribute는 CSS 변수를 그대로 해석한다.
 const LINE = "var(--color-signal-blue)";
-const GRID = "var(--color-line-soft)";
+const GRID = "var(--color-line)";
 const TICK = "var(--color-ink-3)";
 const SURFACE = "var(--color-card)";
 const CURSOR = "var(--color-line)";
@@ -89,7 +89,7 @@ export function PriceChart({ data }: { data: PricePoint[] }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             fill={LINE}
-            fillOpacity={0.08}
+            fillOpacity={0.14}
             activeDot={{ r: 4, fill: LINE, stroke: SURFACE, strokeWidth: 2 }}
             isAnimationActive={false}
           />

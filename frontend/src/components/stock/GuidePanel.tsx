@@ -30,7 +30,7 @@ function BeforeAfterCompare() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="rounded-xl border border-line bg-card p-4">
         <p className="text-sm font-bold text-ink">
-          지금은 <span className="text-signal-blue">이렇게 거래할 수 있어요</span>
+          지금은 <span className="text-info-text">이렇게 거래할 수 있어요</span>
         </p>
         <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
           <li>· 증거금 일부만으로 매수 주문 가능</li>
@@ -41,9 +41,9 @@ function BeforeAfterCompare() {
           ※ 일반 종목 기준. 증권사별 정책에 따라 다를 수 있어요.
         </p>
       </div>
-      <div className="rounded-xl border border-signal-red/50 bg-signal-red/8 p-4">
+      <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
         <p className="text-sm font-bold text-ink">
-          투자경고로 지정되면 <span className="text-signal-red">이게 막혀요</span>
+          투자경고로 지정되면 <span className="text-danger-text">이게 막혀요</span>
         </p>
         <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink-2">
           {warning.restrictions_detail.map((r) => (
@@ -149,7 +149,7 @@ function GuideContent({ guide }: { guide: Guide }) {
           {guide.restrictions.map((r, i) => (
             <div key={r.name_ko} className="rounded-xl border border-line bg-card p-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-signal-red/50 bg-signal-red/12 text-xs font-bold tabular-nums text-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-danger-text/25 bg-danger-tint text-xs font-bold tabular-nums text-ink">
                   {i + 1}
                 </span>
                 <p className="text-sm font-bold text-ink">{r.name_ko}</p>
@@ -163,7 +163,7 @@ function GuideContent({ guide }: { guide: Guide }) {
       )}
 
       {guide.halt_trigger != null && (
-        <div className="rounded-xl border border-signal-red/60 bg-signal-red/10 p-4">
+        <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
           <p className="text-sm font-bold text-ink">
             {haltTriggerTitle(guide.halt_trigger)}
           </p>
@@ -283,7 +283,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
             <div
               className={`max-w-[75%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
                 m.role === "user"
-                  ? "bg-signal-blue/20 text-ink"
+                  ? "bg-info-tint text-ink"
                   : "border border-line bg-card-deep text-ink"
               }`}
             >
@@ -308,7 +308,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg border border-signal-red/40 bg-signal-red/8 px-3 py-2 text-xs text-ink-2">
+        <p className="mt-3 rounded-lg border border-danger-text/25 bg-danger-tint px-3 py-2 text-xs text-ink-2">
           {error}
         </p>
       )}
@@ -320,7 +320,7 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
             type="button"
             onClick={() => send(q)}
             disabled={sending}
-            className="rounded-full border border-line bg-card-deep px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-signal-blue/50 hover:text-ink disabled:opacity-50"
+            className="rounded-full border border-line bg-card-deep px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink disabled:opacity-50"
           >
             {q}
           </button>
@@ -339,12 +339,12 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="예: 투자경고로 지정되면 내 주문에 어떤 제약이 생기나요?"
-          className="min-h-11 flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-signal-blue/60 focus:outline-none"
+          className="min-h-11 flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-info-text/30 focus:outline-none"
         />
         <button
           type="submit"
           disabled={sending || input.trim() === ""}
-          className="min-h-11 shrink-0 rounded-xl border border-signal-blue/60 bg-signal-blue/15 px-4 text-sm font-semibold text-ink transition-colors hover:bg-signal-blue/25 disabled:opacity-50"
+          className="min-h-11 shrink-0 rounded-xl bg-signal-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-info-text disabled:opacity-40"
         >
           보내기
         </button>

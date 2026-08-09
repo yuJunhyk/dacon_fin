@@ -47,8 +47,8 @@ function AlertContextChips({ data }: { data: Diagnose }) {
   });
 
   const toneClass = {
-    red: "border-signal-red/50 bg-signal-red/12 text-ink",
-    yellow: "border-signal-yellow/50 bg-signal-yellow/12 text-ink",
+    red: "border-danger-text/25 bg-danger-tint text-ink",
+    yellow: "border-warn-text/30 bg-warn-tint text-ink",
     neutral: "border-line bg-card-deep text-ink-2",
   } as const;
 
@@ -96,7 +96,7 @@ function Hero({ data }: { data: Diagnose }) {
               </span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-              <span className="rounded-full border border-signal-yellow/40 bg-signal-yellow/10 px-2 py-0.5 font-semibold text-ink">
+              <span className="rounded-full border border-warn-text/30 bg-warn-tint px-2 py-0.5 font-semibold text-ink">
                 {data.basis_badge}
               </span>
               <span className="tabular-nums">기준일 {fmtDate(data.as_of)}</span>
@@ -152,13 +152,13 @@ function ProximityCard({ item }: { item: ProximityItem }) {
   return (
     <div
       className={`rounded-xl border bg-card p-4 ${
-        met ? "border-signal-red/60" : "border-line"
+        met ? "border-danger-text/25" : "border-line"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-bold text-ink">{item.name_ko}</p>
         {met && (
-          <span className="animate-pulse rounded-full border border-signal-red/60 bg-signal-red/15 px-2 py-0.5 text-2xs font-bold text-ink">
+          <span className="animate-pulse rounded-full border border-danger-text/25 bg-danger-tint px-2 py-0.5 text-2xs font-bold text-ink">
             요건 충족
           </span>
         )}
@@ -171,7 +171,7 @@ function ProximityCard({ item }: { item: ProximityItem }) {
         <GaugeBar ratio={item.ratio} />
         <span
           className={`w-12 shrink-0 text-right text-sm font-bold tabular-nums ${
-            met ? "text-signal-red" : "text-ink"
+            met ? "text-danger-text" : "text-ink"
           }`}
         >
           {Math.round(clipped * 100)}%
@@ -207,7 +207,7 @@ function ProximityCard({ item }: { item: ProximityItem }) {
 function ShapCard({ card }: { card: ShapCardData }) {
   const up = card.delta_pp >= 0;
   const color = up ? "text-up" : "text-down";
-  const border = up ? "border-signal-red/40" : "border-signal-blue/40";
+  const border = up ? "border-danger-text/25" : "border-info-text/30";
   return (
     <div className={`rounded-xl border bg-card p-4 ${border}`}>
       <div className="flex items-center justify-between gap-2">

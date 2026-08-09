@@ -35,26 +35,29 @@ const PRESETS: { label: string; scenario: number[] }[] = [
 ];
 
 function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
+  // 심각도가 올라갈수록 "옅은 틴트 → 진한 채움"으로 넘어간다.
+  // 흰 배경에서는 같은 색의 알파 차이로 단계를 구분할 수 없어서,
+  // 배경을 채우고 글자를 반전시키는 방식으로 위계를 만든다.
   const banners: { text: string; cls: string }[] = [];
   if (day.alert_triggered)
     banners.push({
-      text: "지정예고 요건 충족!",
-      cls: "border-signal-yellow/60 bg-signal-yellow/15",
+      text: "지정예고 요건 충족",
+      cls: "bg-warn-tint text-warn-text",
     });
   if (day.designation_triggered)
     banners.push({
       text: "투자경고 지정!",
-      cls: "border-signal-red/60 bg-signal-red/15",
+      cls: "bg-danger-tint text-danger-text ring-1 ring-danger-text/30",
     });
   if (day.risk_triggered)
     banners.push({
       text: "투자위험 지정!",
-      cls: "border-signal-red/70 bg-signal-red/20",
+      cls: "bg-signal-red text-white",
     });
   if (day.halt_triggered)
     banners.push({
       text: "매매거래정지!",
-      cls: "border-signal-red bg-signal-red/30",
+      cls: "bg-danger-text text-white",
     });
 
   return (
@@ -89,7 +92,7 @@ function DayCard({ day, inputPct }: { day: WhatIfDay; inputPct?: number }) {
           {banners.map((b) => (
             <p
               key={b.text}
-              className={`rounded-lg border px-2 py-1 text-xs font-bold text-ink ${b.cls}`}
+              className={`rounded-lg px-2 py-1 text-xs font-bold ${b.cls}`}
             >
               {b.text}
             </p>
@@ -151,8 +154,8 @@ function ResultView({
             <span
               className={`rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${
                 result.prob_delta >= 0
-                  ? "border-signal-red/50 bg-signal-red/12 text-up"
-                  : "border-signal-blue/50 bg-signal-blue/12 text-down"
+                  ? "border-danger-text/25 bg-danger-tint text-up"
+                  : "border-info-text/30 bg-info-tint text-down"
               }`}
             >
               {fmtProbDelta(result.prob_delta)}
@@ -266,8 +269,8 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
                 onClick={() => setScenario([...p.scenario])}
                 className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "border-signal-blue bg-signal-blue/15 text-ink"
-                    : "border-line bg-card-deep text-ink-2 hover:border-signal-blue/50"
+                    ? "border-signal-blue bg-info-tint text-ink"
+                    : "border-line bg-card-deep text-ink-2 hover:border-info-text/30"
                 }`}
               >
                 {p.label}
@@ -319,7 +322,7 @@ export function WhatIfPanel({ diagnose }: { diagnose: Diagnose }) {
           <button
             type="button"
             onClick={() => setScenario((prev) => [...prev, 0])}
-            className="mt-4 rounded-lg border border-line bg-card-deep px-3.5 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-signal-blue/50 hover:text-ink"
+            className="mt-4 rounded-lg border border-line bg-card-deep px-3.5 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:border-info-text/30 hover:text-ink"
           >
             + 하루 추가 (최대 {MAX_DAYS}일)
           </button>

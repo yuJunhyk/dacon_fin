@@ -6,10 +6,10 @@ import { SIGNAL_COLORS, SIGNAL_LABELS } from "@/lib/labels";
 
 const LAMP_ORDER: Signal[] = ["red", "yellow", "blue"]; // 실제 신호등 배치(적색 상단)
 
-/** 꺼진 램프: 해당 신호색을 배경에 섞어 만든다. hex를 따로 적어두면
- *  SIGNAL_COLORS를 바꿀 때 여기만 옛 색으로 남는다. */
+/** 꺼진 램프: 해당 신호색을 흰색에 아주 옅게 섞는다.
+ *  hex를 따로 적어두면 SIGNAL_COLORS를 바꿀 때 여기만 옛 색으로 남는다. */
 function dimFill(signal: Signal): string {
-  return `color-mix(in oklab, ${SIGNAL_COLORS[signal]} 20%, var(--color-card-deep))`;
+  return `color-mix(in oklab, ${SIGNAL_COLORS[signal]} 14%, #ffffff)`;
 }
 
 interface TrafficLightProps {
@@ -27,7 +27,7 @@ export function TrafficLight({ signal, size = "lg" }: TrafficLightProps) {
     <div
       role="img"
       aria-label={`신호등: ${SIGNAL_LABELS[signal]}`}
-      className={`inline-flex flex-col items-center ${gap} ${pad} rounded-2xl border border-line bg-card-deep shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)]`}
+      className={`inline-flex flex-col items-center ${gap} ${pad} rounded-2xl border border-line bg-card-deep`}
     >
       {LAMP_ORDER.map((lamp) => {
         const active = lamp === signal;
@@ -40,11 +40,13 @@ export function TrafficLight({ signal, size = "lg" }: TrafficLightProps) {
               width: lampPx,
               height: lampPx,
               background: active
-                ? `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4), ${color} 60%)`
+                ? `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.32), ${color} 62%)`
                 : dimFill(lamp),
+              // 흰 배경에서는 발광으로 켜짐을 표현할 수 없다.
+              // 활성은 색 링 + 옅은 그림자로 띄우고, 비활성은 안쪽 테두리로 눌러 둔다.
               boxShadow: active
-                ? `0 0 ${lampPx * 0.55}px ${lampPx * 0.16}px ${color}59`
-                : "inset 0 1px 3px rgba(0,0,0,0.5)",
+                ? `0 0 0 ${Math.max(2, lampPx * 0.07)}px ${color}33, 0 2px 6px rgba(0,27,55,0.16)`
+                : "inset 0 0 0 1px rgba(0,27,55,0.07)",
             }}
           />
         );
@@ -61,7 +63,7 @@ export function SignalDot({ signal }: { signal: Signal }) {
       role="img"
       aria-label={`신호: ${SIGNAL_LABELS[signal]}`}
       className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-      style={{ background: color, boxShadow: `0 0 6px 1px ${color}66` }}
+      style={{ background: color, boxShadow: `0 0 0 3px ${color}26` }}
     />
   );
 }

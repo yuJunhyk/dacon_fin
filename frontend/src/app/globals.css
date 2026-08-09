@@ -1,24 +1,46 @@
 @import "tailwindcss";
 
-/* 다크 핀테크 대시보드 토큰 (다크 단일 테마) */
+/* 라이트 테마 토큰 (단일 테마).
+   값은 토스 프로덕션 CSS(static.toss.im/tds-pc)에서 확인한 팔레트를 기준으로 잡았다.
+   원칙 두 가지:
+   1) 텍스트는 진한 단계(700), 면(차트·게이지·점)은 원색 단계(500).
+      면은 비텍스트라 WCAG 3:1이면 되고, 텍스트는 4.5:1(AA)이 필요하다.
+   2) 표면 구분은 색차·테두리·그림자 중 하나만 쓴다. 셋을 겹치면 탁해진다. */
 @theme {
-  --color-bg: #0b0f1a;
-  --color-card: #131a2b;
-  --color-card-deep: #0e1424;
-  --color-card-raise: #1a2338;
-  --color-line: #223050;
-  --color-line-soft: #1a2440;
-  --color-ink: #e6eaf2;
-  --color-ink-2: #9aa7bf;
-  /* 보조 텍스트. 10~11px에 다수 쓰여 배경(#0b0f1a) 대비 4.5:1(WCAG AA)을 넘겨야 한다.
-     기존 #64748b는 3.99:1로 미달이라 상향했다 — 현재 4.9:1. */
-  --color-ink-3: #74829c;
-  --color-signal-blue: #3b82f6;
-  --color-signal-yellow: #facc15;
-  --color-signal-red: #ef4444;
-  /* 국내 관례: 상승 = 빨강, 하락 = 파랑 */
-  --color-up: #ef4444;
-  --color-down: #3b82f6;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f9fafb; /* 교차 섹션 */
+  --color-card: #ffffff;
+  --color-card-deep: #f2f4f6; /* 카드 안의 그룹 배경·비활성 */
+  --color-card-raise: #ffffff; /* 떠 있는 표면 — 그림자로 구분 */
+  --color-line: #e5e8eb;
+  --color-line-soft: #f2f4f6;
+
+  /* 텍스트 3단계. 흰 배경 대비 16.6 / 7.1 / 4.6 : 1 (전부 AA 이상) */
+  --color-ink: #191f28;
+  --color-ink-2: #4e5968;
+  --color-ink-3: #6b7684;
+
+  /* 신호색 — 면(fill)용 원색.
+     노랑 #facc15는 흰 배경 대비 1.53:1이라 쓸 수 없어 앰버로 옮겼다. */
+  --color-signal-blue: #3182f6;
+  --color-signal-yellow: #fe9800;
+  --color-signal-red: #f04452;
+
+  /* 같은 신호의 텍스트용 진한 단계 (흰 배경 대비 5.3 / 4.4 / 5.4 : 1) */
+  --color-danger-text: #d22030;
+  --color-warn-text: #b86200;
+  --color-info-text: #1b64da;
+
+  /* 틴트 배경 — 원색의 16% 알파를 흰 배경에 합성한 값.
+     다크에서 쓰던 알파 단계(red/8, /12, /15…)를 이 고정색으로 대체한다.
+     흰 배경에서는 알파 차이가 구분되지 않기 때문이다. */
+  --color-danger-tint: #fde1df;
+  --color-warn-tint: #fff3e0;
+  --color-info-tint: #deebfe;
+
+  /* 국내 관례: 상승 = 빨강, 하락 = 파랑. 숫자에 쓰므로 텍스트 단계를 쓴다. */
+  --color-up: #d22030;
+  --color-down: #1b64da;
 
   /* Pretendard를 프로젝트가 직접 서빙한다(next/font/local, layout.tsx).
      --font-pretendard가 없을 때만 시스템 폰트로 폴백. */
@@ -38,10 +60,15 @@
   --text-num-hero--line-height: 1.05;
 
   --radius-card: 12px;
+
+  /* 그림자는 순수 검정이 아니라 파란기가 도는 회색이다.
+     흰 배경에서 검정 그림자는 탁하게 보인다. */
+  --shadow-card: 0 1px 2px rgba(2, 32, 71, 0.04), 0 0 0 1px rgba(0, 27, 55, 0.06);
+  --shadow-pop: 0 8px 16px rgba(0, 27, 55, 0.1), 0 4px 8px rgba(2, 32, 71, 0.05);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -77,14 +104,16 @@ input[type="range"] {
   animation: spin-slow 0.8s linear infinite;
 }
 
-/* 신호등 활성 램프의 은은한 맥동 */
+/* 신호등 활성 램프의 은은한 맥동.
+   다크에서는 밝기를 올려 발광시켰지만, 흰 배경에서 밝히면 배경으로 날아간다.
+   그래서 라이트에서는 반대로 살짝 어둡게 눌러 맥동을 만든다. */
 @keyframes lamp-breathe {
   0%,
   100% {
     filter: brightness(1);
   }
   50% {
-    filter: brightness(1.18);
+    filter: brightness(0.92);
   }
 }
 .lamp-active {
@@ -143,9 +172,10 @@ input[type="range"] {
 /* 얇은 스크롤바 (타임라인 가로 스크롤) */
 .thin-scroll::-webkit-scrollbar {
   height: 6px;
+  width: 6px;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-line);
+  background: #d1d6db;
   border-radius: 3px;
 }
 .thin-scroll::-webkit-scrollbar-track {

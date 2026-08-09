@@ -1,5 +1,6 @@
-// 요건 근접도 게이지바. 채움 색이 심각도(파랑→노랑→빨강)를 나타내고,
-// 트랙은 같은 색의 옅은 단계로 깔아 상태가 바 전체에서 읽히게 한다.
+// 요건 근접도 게이지바. 채움 색이 심각도(파랑→앰버→빨강)를 나타낸다.
+// 트랙은 중립 회색으로 고정한다 — 흰 배경에서 신호색의 옅은 알파는(특히 앰버가)
+// 흰색과 거의 같아져 게이지의 최대치 맥락이 사라지기 때문이다.
 
 import type { Signal } from "@/lib/api";
 import { SIGNAL_COLORS } from "@/lib/labels";
@@ -30,15 +31,15 @@ export function GaugeBar({ ratio, size = "md" }: GaugeBarProps) {
       aria-valuemax={100}
       aria-valuenow={Math.round(clipped * 100)}
       aria-label={`요건 근접도 ${Math.round(clipped * 100)}%`}
-      className={`relative w-full ${height} overflow-hidden rounded-full`}
-      style={{ background: `${color}26` }}
+      className={`relative w-full ${height} overflow-hidden rounded-full bg-card-deep`}
     >
       <div
         className="h-full rounded-full transition-[width] duration-500"
         style={{
           width: `${fillPct}%`,
           background: color,
-          boxShadow: over ? `0 0 8px 1px ${color}99` : undefined,
+          // 요건 충족(100% 초과)은 흰 배경에서 통하지 않는 발광 대신 끝단 강조로 알린다
+          boxShadow: over ? `inset -2px 0 0 0 rgba(0,27,55,0.25)` : undefined,
         }}
       />
     </div>

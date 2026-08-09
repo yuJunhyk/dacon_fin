@@ -17,14 +17,14 @@ export function InfoTip({ text }: { text: string }) {
         aria-label="용어 설명"
         onClick={() => setOpen((v) => !v)}
         onBlur={() => setOpen(false)}
-        className="flex h-4 w-4 items-center justify-center rounded-full border border-line text-3xs font-bold text-ink-3 transition-colors hover:border-signal-blue/60 hover:text-signal-blue"
+        className="flex h-4 w-4 items-center justify-center rounded-full border border-line text-3xs font-bold text-ink-3 transition-colors hover:border-info-text/30 hover:text-info-text"
       >
         ?
       </button>
       {open && (
         <span
           role="tooltip"
-          className="absolute left-1/2 top-6 z-40 w-64 -translate-x-1/2 rounded-lg border border-line bg-card-raise p-3 text-xs font-normal leading-relaxed text-ink-2 shadow-xl shadow-black/40"
+          className="absolute left-1/2 top-6 z-40 w-64 -translate-x-1/2 rounded-lg border border-line bg-card-raise p-3 text-xs font-normal leading-relaxed text-ink-2 shadow-pop"
         >
           {text}
         </span>

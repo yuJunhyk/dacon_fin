@@ -49,7 +49,11 @@ export function StageLadderCompact({ current }: { current: Stage }) {
                 className={`h-1 flex-1 rounded ${i === 0 ? "opacity-0" : i <= idx ? STEP_COLOR[s] : "bg-line"}`}
               />
               <span
-                className={`mx-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${i <= idx ? STEP_COLOR[s] : "bg-line"} ${i === idx ? "ring-4 ring-white/15" : ""}`}
+                className={`mx-0.5 shrink-0 rounded-full ${i <= idx ? STEP_COLOR[s] : "bg-line"} ${
+                  i === idx
+                    ? "h-3.5 w-3.5 ring-4 ring-card-deep" // 현재 단계는 크기 + 링으로 표시(흰 배경에선 흰 링이 안 보인다)
+                    : "h-2.5 w-2.5"
+                }`}
               />
               <span
                 className={`h-1 flex-1 rounded ${i === ORDER.length - 1 ? "opacity-0" : i < idx ? STEP_COLOR[ORDER[i + 1]] : "bg-line"}`}
@@ -89,7 +93,7 @@ export function StageLadderFull() {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-2xs font-bold text-black ${STEP_COLOR[s]}`}
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-2xs font-bold text-white ${STEP_COLOR[s]}`}
                 >
                   {i + 1}
                 </span>
@@ -107,7 +111,7 @@ export function StageLadderFull() {
               )}
               {s === "warning_alert" && info?.alert_rules && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-medium text-signal-blue">
+                  <summary className="cursor-pointer text-xs font-medium text-info-text">
                     지정예고가 나오는 공식 요건 보기 (거래소 규정 원문)
                   </summary>
                   <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-ink-3">
@@ -131,7 +135,7 @@ export function StageLadderFull() {
         })}
       </ol>
       {data?.stats && (
-        <div className="rounded-xl border border-signal-red/30 bg-signal-red/5 p-4">
+        <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-4">
           <p className="text-sm font-bold text-ink">
             투자경고, 얼마나 위험한 상태일까요?
           </p>

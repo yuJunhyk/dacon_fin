@@ -45,7 +45,7 @@ function PresetCards({ presets }: { presets: Preset[] }) {
           key={p.id}
           type="button"
           onClick={() => router.push(`/stock/${p.issue_code}?as_of=${p.as_of}`)}
-          className="group flex flex-col rounded-xl border border-line bg-card p-5 text-left transition-colors hover:border-signal-blue/60 hover:bg-card-raise"
+          className="group flex flex-col rounded-xl border border-line bg-card p-5 text-left transition-colors hover:border-info-text/30 hover:bg-card-deep"
         >
           <div className="flex items-start justify-between gap-2">
             <span className="text-base font-bold text-ink">{p.label}</span>
@@ -65,11 +65,11 @@ function PresetCards({ presets }: { presets: Preset[] }) {
           {/* epilogue가 비어 있거나("평온" 프리셋) 값이 없는 형태("해제일: -")면 숨긴다.
               "그 후 —"만 덩그러니 남으면 정보가 빠진 것처럼 보인다. */}
           {hasEpilogue(p.epilogue) && (
-            <p className="mt-3 border-l-2 border-signal-yellow/60 pl-2.5 text-xs leading-relaxed text-ink-3">
+            <p className="mt-3 border-l-2 border-warn-text/30 pl-2.5 text-xs leading-relaxed text-ink-3">
               그 후 — {p.epilogue}
             </p>
           )}
-          <span className="mt-4 text-xs font-semibold text-signal-blue opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="mt-4 text-xs font-semibold text-info-text opacity-0 transition-opacity group-hover:opacity-100">
             이 시점으로 진단하기 →
           </span>
         </button>
@@ -110,7 +110,7 @@ function EventList({
               <button
                 type="button"
                 onClick={() => router.push(`/stock/${ev.issue_code}?as_of=${asOf}`)}
-                className="flex w-full items-center gap-2 py-2.5 text-left transition-colors hover:bg-card-raise"
+                className="flex w-full items-center gap-2 py-2.5 text-left transition-colors hover:bg-card-deep"
               >
                 <span className="text-sm font-medium text-ink">
                   {ev.issue_name}
@@ -180,7 +180,7 @@ function BoardSection({ board }: { board: Board }) {
                 <tr
                   key={row.issue_code}
                   onClick={() => go(row.issue_code)}
-                  className="group/row cursor-pointer transition-colors hover:bg-card-raise"
+                  className="group/row cursor-pointer transition-colors hover:bg-card-deep"
                 >
                   {/* 행 전체 클릭은 마우스 편의용이고, 키보드 진입 경로는 종목명 버튼이다.
                       tr에 role="button"을 씌우면 표 시맨틱이 깨지므로 쓰지 않는다. */}
@@ -191,7 +191,7 @@ function BoardSection({ board }: { board: Board }) {
                         e.stopPropagation();
                         go(row.issue_code);
                       }}
-                      className="font-medium text-ink transition-colors group-hover/row:text-signal-blue"
+                      className="font-medium text-ink transition-colors group-hover/row:text-info-text"
                     >
                       {row.issue_name}
                     </button>
@@ -279,7 +279,7 @@ export default function HomePage() {
         <SearchBox large />
         <details className="group rounded-xl border border-line bg-card">
           <summary className="flex cursor-pointer items-center gap-2 px-5 py-3.5 text-sm font-semibold text-ink">
-            <span className="text-signal-yellow" aria-hidden>
+            <span className="text-warn-text" aria-hidden>
               💡
             </span>
             시장경보 제도가 처음이신가요? — 지정예고·투자경고가 뭔지 1분 안에

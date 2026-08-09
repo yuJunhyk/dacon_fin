@@ -70,7 +70,7 @@ export function ErrorCard({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-signal-red/35 bg-signal-red/8 p-5">
+    <div className="rounded-xl border border-danger-text/25 bg-danger-tint p-5">
       <p className="text-sm font-semibold text-ink">연결 오류</p>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{message}</p>
       {onRetry && (

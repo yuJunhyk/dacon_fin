@@ -16,7 +16,7 @@ import {
   type GuideSource,
 } from "@/lib/api";
 import { STAGE_LABELS } from "@/lib/labels";
-import { ErrorCard, Spinner } from "@/components/Feedback";
+import { ErrorCard, Skeleton } from "@/components/Feedback";
 import { useStages } from "@/components/StageLadder";
 
 /** 아직 경고·위험이 아닌 단계에서: "지금 할 수 있는 것 vs 투자경고로 지정되면" 전후 비교.
@@ -260,9 +260,9 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
   return (
     <section className="rounded-xl border border-line bg-card p-5">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h3 className="text-base font-bold text-ink">무엇이든 물어보세요</h3>
+        <h3 className="text-base font-bold text-ink">제도가 궁금하면 물어보세요</h3>
         <span className="text-xs text-ink-3">
-          제도 요건·거래 제약은 규정 데이터에서, 설명은 AI가 안내합니다
+          KRX 규정 원문을 근거로 답합니다 — 지어내지 않아요
         </span>
       </div>
 
@@ -287,9 +287,11 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
                   : "border border-line bg-card-deep text-ink"
               }`}
             >
+              {/* 기본 경로는 항상 규칙 기반이다(백엔드가 grounded=false로 표시).
+                  숨기지 않고 밝히는 편이 답변 근거를 분명히 한다. */}
               {m.role === "assistant" && m.grounded === false && (
                 <span className="mb-1.5 inline-block rounded-full border border-line bg-card-raise px-2 py-0.5 text-3xs font-semibold text-ink-3">
-                  규칙 기반 답변
+                  KRX 규정 원문 기반
                 </span>
               )}
               <p className="whitespace-pre-wrap">{m.content}</p>
@@ -337,12 +339,12 @@ function ChatSection({ diagnose }: { diagnose: Diagnose }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="예: 투자경고로 지정되면 내 주문에 어떤 제약이 생기나요?"
-          className="flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-signal-blue/60 focus:outline-none"
+          className="min-h-11 flex-1 rounded-xl border border-line bg-card-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-signal-blue/60 focus:outline-none"
         />
         <button
           type="submit"
           disabled={sending || input.trim() === ""}
-          className="rounded-xl border border-signal-blue/60 bg-signal-blue/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-signal-blue/25 disabled:opacity-50"
+          className="min-h-11 shrink-0 rounded-xl border border-signal-blue/60 bg-signal-blue/15 px-4 text-sm font-semibold text-ink transition-colors hover:bg-signal-blue/25 disabled:opacity-50"
         >
           보내기
         </button>
@@ -375,7 +377,18 @@ export function GuidePanel({ diagnose }: { diagnose: Diagnose }) {
       {error ? (
         <ErrorCard message={error} onRetry={load} />
       ) : guide === null ? (
-        <Spinner label="행동 가이드를 불러오는 중…" />
+        <div
+          className="space-y-4"
+          role="status"
+          aria-label="행동 가이드를 불러오는 중"
+        >
+          <Skeleton className="h-7 w-80" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Skeleton className="h-[124px] rounded-xl" />
+            <Skeleton className="h-[124px] rounded-xl" />
+          </div>
+          <Skeleton className="h-[112px] rounded-xl" />
+        </div>
       ) : (
         <GuideContent guide={guide} />
       )}

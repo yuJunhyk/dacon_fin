@@ -11,7 +11,7 @@ import {
   type Diagnose,
 } from "@/lib/api";
 import { useDisclaimer } from "@/components/AppShell";
-import { ErrorCard, Spinner } from "@/components/Feedback";
+import { DashboardSkeleton, ErrorCard } from "@/components/Feedback";
 import { DiagnosisView } from "./DiagnosisView";
 import { WhatIfPanel } from "./WhatIfPanel";
 import { GuidePanel } from "./GuidePanel";
@@ -49,7 +49,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
   }, [load]);
 
   if (error) return <ErrorCard message={error} onRetry={load} />;
-  if (data === null) return <Spinner label="종목 진단을 불러오는 중…" />;
+  if (data === null) return <DashboardSkeleton />;
 
   return (
     <div className="space-y-6">
@@ -66,6 +66,7 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
             role="tab"
             type="button"
             aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
               tab === t.id
@@ -78,13 +79,27 @@ export function StockDashboard({ code, asOf }: { code: string; asOf: string }) {
         ))}
       </div>
 
-      <div hidden={tab !== "diagnosis"}>
+      {/* 세 패널을 모두 마운트한 채 display로만 전환한다(챗·시나리오 입력 유지).
+          숨김을 hidden 속성이 아닌 클래스로 두면, 다시 보일 때 등장 모션이 재생된다. */}
+      <div
+        id="panel-diagnosis"
+        role="tabpanel"
+        className={tab === "diagnosis" ? "fade-rise" : "hidden"}
+      >
         <DiagnosisView data={data} />
       </div>
-      <div hidden={tab !== "whatif"}>
+      <div
+        id="panel-whatif"
+        role="tabpanel"
+        className={tab === "whatif" ? "fade-rise" : "hidden"}
+      >
         <WhatIfPanel diagnose={data} />
       </div>
-      <div hidden={tab !== "guide"}>
+      <div
+        id="panel-guide"
+        role="tabpanel"
+        className={tab === "guide" ? "fade-rise" : "hidden"}
+      >
         <GuidePanel diagnose={data} />
       </div>
     </div>

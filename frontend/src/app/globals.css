@@ -91,6 +91,55 @@ input[type="range"] {
   animation: lamp-breathe 2.4s ease-in-out infinite;
 }
 
+/* SHAP 기여도 막대: 0 기준선에서 바깥으로 자란다.
+   양수는 왼쪽(0선)에서, 음수는 오른쪽(0선)에서 시작해야 하므로 원점을 나눈다. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.shap-bar {
+  animation: bar-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shap-bar[data-dir="up"] {
+  transform-origin: left center;
+}
+.shap-bar[data-dir="down"] {
+  transform-origin: right center;
+}
+
+/* 탭 전환·섹션 진입 — 값이 바뀐 게 아니라 화면이 바뀐 것임을 알려주는 정도로만 */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-rise {
+  animation: fade-rise 0.28s ease-out both;
+}
+
+/* 모션을 줄이도록 설정한 사용자에게는 등장 효과를 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  .shap-bar,
+  .fade-rise,
+  .lamp-active {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* 얇은 스크롤바 (타임라인 가로 스크롤) */
 .thin-scroll::-webkit-scrollbar {
   height: 6px;

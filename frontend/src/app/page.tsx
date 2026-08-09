@@ -22,7 +22,7 @@ import {
 import { GaugeBar } from "@/components/GaugeBar";
 import { GradeBadge } from "@/components/GradeBadge";
 import { SignalDot } from "@/components/TrafficLight";
-import { ErrorCard, Spinner } from "@/components/Feedback";
+import { BoardSkeleton, ErrorCard, Skeleton } from "@/components/Feedback";
 import { SearchBox } from "@/components/SearchBox";
 import { StageLadderFull } from "@/components/StageLadder";
 
@@ -292,7 +292,15 @@ export default function HomePage() {
         {presetsError ? (
           <ErrorCard message={presetsError} onRetry={load} />
         ) : presets === null ? (
-          <Spinner label="프리셋을 불러오는 중…" />
+          <div
+            className="grid grid-cols-1 gap-4 md:grid-cols-3"
+            role="status"
+            aria-label="프리셋을 불러오는 중"
+          >
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-[236px] rounded-xl" />
+            ))}
+          </div>
         ) : (
           <PresetCards presets={presets} />
         )}
@@ -310,7 +318,7 @@ export default function HomePage() {
         {boardError ? (
           <ErrorCard message={boardError} onRetry={load} />
         ) : board === null ? (
-          <Spinner label="경보 보드를 불러오는 중…" />
+          <BoardSkeleton />
         ) : (
           <BoardSection board={board} />
         )}

@@ -16,10 +16,14 @@ import {
 import type { PricePoint } from "@/lib/api";
 import { changeColorClass, fmtDate, fmtNum, fmtPct } from "@/lib/labels";
 
-const LINE = "#3b82f6";
-const GRID = "#1a2440";
-const TICK = "#64748b";
-const SURFACE = "#131a2b";
+// 색은 globals.css의 @theme 토큰을 그대로 참조한다. hex를 재선언하면
+// 팔레트를 바꿀 때 차트만 옛 색으로 남는다(실제로 --color-ink-3 상향 때 발생).
+// SVG presentation attribute는 CSS 변수를 그대로 해석한다.
+const LINE = "var(--color-signal-blue)";
+const GRID = "var(--color-line-soft)";
+const TICK = "var(--color-ink-3)";
+const SURFACE = "var(--color-card)";
+const CURSOR = "var(--color-line)";
 
 function shortDate(yyyymmdd: string): string {
   if (!/^\d{8}$/.test(yyyymmdd)) return yyyymmdd;
@@ -75,7 +79,7 @@ export function PriceChart({ data }: { data: PricePoint[] }) {
           />
           <Tooltip
             content={<PriceTooltip />}
-            cursor={{ stroke: "#33405f", strokeWidth: 1 }}
+            cursor={{ stroke: CURSOR, strokeWidth: 1 }}
           />
           <Area
             type="linear"

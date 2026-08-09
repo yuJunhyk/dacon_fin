@@ -6,11 +6,11 @@ import { SIGNAL_COLORS, SIGNAL_LABELS } from "@/lib/labels";
 
 const LAMP_ORDER: Signal[] = ["red", "yellow", "blue"]; // 실제 신호등 배치(적색 상단)
 
-const DIM_FILLS: Record<Signal, string> = {
-  red: "#311a20",
-  yellow: "#31301a",
-  blue: "#182339",
-};
+/** 꺼진 램프: 해당 신호색을 배경에 섞어 만든다. hex를 따로 적어두면
+ *  SIGNAL_COLORS를 바꿀 때 여기만 옛 색으로 남는다. */
+function dimFill(signal: Signal): string {
+  return `color-mix(in oklab, ${SIGNAL_COLORS[signal]} 20%, var(--color-card-deep))`;
+}
 
 interface TrafficLightProps {
   signal: Signal;
@@ -41,7 +41,7 @@ export function TrafficLight({ signal, size = "lg" }: TrafficLightProps) {
               height: lampPx,
               background: active
                 ? `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4), ${color} 60%)`
-                : DIM_FILLS[lamp],
+                : dimFill(lamp),
               boxShadow: active
                 ? `0 0 ${lampPx * 0.55}px ${lampPx * 0.16}px ${color}59`
                 : "inset 0 1px 3px rgba(0,0,0,0.5)",

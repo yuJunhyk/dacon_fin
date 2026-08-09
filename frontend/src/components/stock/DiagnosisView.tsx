@@ -23,6 +23,7 @@ import { TrafficLight } from "@/components/TrafficLight";
 import { PriceChart } from "@/components/PriceChart";
 import { InfoTip } from "@/components/InfoTip";
 import { StageLadderCompact } from "@/components/StageLadder";
+import { ShapBars } from "@/components/ShapBars";
 
 function AlertContextChips({ data }: { data: Diagnose }) {
   const ctx = data.alert_context;
@@ -258,7 +259,12 @@ export function DiagnosisView({
             XGBoost + SHAP 기여도 상위 요인
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* 막대(수치)와 카드(소비자 문장)를 함께 둔다 — 어느 한쪽만으로는
+            "왜 이 확률인지"가 설명되지 않는다. */}
+        <div className="mt-3">
+          <ShapBars cards={data.shap_cards} />
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           {data.shap_cards.map((card) => (
             <ShapCard key={card.feature} card={card} />
           ))}

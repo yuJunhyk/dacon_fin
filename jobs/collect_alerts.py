@@ -9,6 +9,7 @@
 
 import sys
 import time
+from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 
@@ -73,7 +74,7 @@ TABS = {
 
 # 수집 기간: 학습 2021~2024 / 검증·테스트 2025 / 서비스 최신 2026 YTD
 PERIODS = [(f"{y}-01-01", f"{y}-12-31") for y in range(2021, 2026)] + [
-    ("2026-01-01", "2026-08-07")
+    ("2026-01-01", (date.today() - timedelta(days=1)).isoformat())  # 실행일 전날까지 (시세 수집과 동일 기준)
 ]
 
 

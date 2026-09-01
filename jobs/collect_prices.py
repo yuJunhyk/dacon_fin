@@ -27,7 +27,7 @@ STOCK_URL = "https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoServi
 INDEX_URL = "https://apis.data.go.kr/1160100/service/GetMarketIndexInfoService/getStockMarketIndex"
 
 START = date(2020, 7, 1)
-END = date(2026, 8, 7)
+END = date.today() - timedelta(days=1)  # 전일 종가 기준 — 실행일 전날까지 수집 (주말·휴일은 API가 빈 응답을 주므로 자동 건너뜀)
 REQUEST_INTERVAL_SEC = 0.15
 MAX_RETRY = 3
 

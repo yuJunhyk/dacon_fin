@@ -1,0 +1,30 @@
+# 테마주 과열 신호등 — 백엔드·데이터 파이프라인 의존성 (Python 3.12 기준)
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#
+# 버전은 개발 환경에서 실제 검증된 값으로 고정했다.
+
+# 서빙
+fastapi==0.141.1
+uvicorn==0.52.1
+pydantic==2.13.4
+
+# 데이터 처리
+pandas==3.0.5
+numpy==2.4.6
+pyarrow==25.0.0
+requests==2.34.2
+python-dotenv==1.2.2
+
+# 모델 (트랙 B)
+xgboost==3.4.0
+scikit-learn==1.9.0
+scipy==1.18.0
+shap==0.52.0
+joblib==1.5.3
+
+# 선택 — ANTHROPIC_API_KEY를 설정한 경우에만 /api/chat의 LLM 경로에서 import한다.
+# 기본 경로는 규칙 기반 Q&A로 동작하므로, 설치하지 않아도 모든 기능이 정상 작동한다.
+# (운영 비용 0 원칙: 유료 외부 API는 기본 경로에서 호출하지 않는다)
+# anthropic==0.121.0

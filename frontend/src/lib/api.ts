@@ -239,7 +239,7 @@ export interface WatchlistResponse {
 }
 
 export const DEFAULT_DISCLAIMER =
-  "본 서비스는 주가 하락을 예측하지 않습니다. 한국거래소 시장경보 제도상 지정 가능성과 그에 따른 거래 제약을 안내합니다. 투자 권유가 아닙니다.";
+  "본 서비스는 주가 하락을 예측하지 않습니다. 한국거래소 시장경보 제도상 지정 가능성과 그에 따른 거래 제약을 안내합니다. 투자 권유가 아니니 투자 판단의 참고 자료로 활용해 주세요.";
 
 export const BACKEND_DOWN_MESSAGE =
   "백엔드(localhost:8000)에 연결할 수 없습니다. 백엔드 서버 실행 후 다시 시도해 주세요.";
